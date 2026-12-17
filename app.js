@@ -21,7 +21,7 @@ function list(){view='list';cur=null;const r=ST.filter(hit),q=$('find').value.tr
  open(`${r.length} 則怪談，已看 ${ST.filter(s=>seen.has(s.id)).length} 則`,r.map(s=>`<button class="row${seen.has(s.id)?' seen':''}" data-s="${s.id}"><i>${KIND[s.k][0]}</i><span><b>${esc(s.t)}</b><span>${esc(s.p)}${s.acc<0?'，位置待確認':''}</span></span></button>`).join('')+(b.length?`<h3>校園建築</h3>`+b.map(([b,i])=>`<button class="row" data-b="${i}"><i>樓</i><span><b>${esc(b[0])}</b></span></button>`).join(''):'')+(r.length||b.length?'':'<p>沒有符合的怪談。換個關鍵字，或把類型改回「全部」。</p>'),false);marks()}
 function story(id,fly=true){const s=ST.find(s=>s.id==id);if(!s)return;cur=s;view='story';seen.add(id);try{localStorage.setItem('ccu-seen',JSON.stringify([...seen]))}catch(e){}
  const field=s.v.filter(v=>isV(v[0])).length;
- open(KIND[s.k][1]+'怪談',`<h2>${esc(s.t)}</h2><p class="where">${esc(s.p)}${s.acc==1?'':s.acc==0?'（約略位置）':'（位置待確認，未標在地圖上）'}</p><p class="lead">${esc(s.s)}</p><h3>${s.v.length>1?`${s.v.length} 個版本怎麼說`:'出處'}</h3><ul class="ver">${s.v.map(([k,t])=>`<li>${isV(k)?`<b>${k[0]=='S'?'學生訪談':'田野紀錄'} ${k}</b>`:`<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`}${esc(t)}</li>`).join('')}</ul>${s.n?`<p class="note">${esc(s.n)}</p>`:''}`,true);
+ open(KIND[s.k][1]+'怪談',`<h2>${esc(s.t)}</h2><p class="where">${esc(s.p)}${s.acc==1?'':s.acc==0?'（約略位置）':'（位置待確認，未標在地圖上）'}</p><p class="lead">${esc(s.s)}</p>${horror&&s.acc>=0?'<button class="play">體驗這則怪談</button>':''}<h3>${s.v.length>1?`${s.v.length} 個版本怎麼說`:'出處'}</h3><ul class="ver">${s.v.map(([k,t])=>`<li>${isV(k)?`<b>${k[0]=='S'?'學生訪談':'田野紀錄'} ${k}</b>`:`<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`}${esc(t)}</li>`).join('')}</ul>${s.n?`<p class="note">${esc(s.n)}</p>`:''}`,true);
  setHash(id);marks();const v=$('veil');v.classList.remove('hit');void v.offsetWidth;v.classList.add('hit');if(window.bell)bell();if(fly&&s.acc>=0&&flyTo)flyTo(s.x,s.y,s.h*.45,s.k=='road'?190:230)}
 function step(d){const r=ST.filter(s=>!kind||s.k==kind);let i=r.indexOf(cur);story(r[(i+d+r.length)%r.length].id)}
 const bars=(a,m)=>a.map(([n,v])=>`<div class="hb"><span>${n}</span><u style="width:${v/m*100}%"></u><b>${v} 組</b></div>`).join('');
@@ -38,10 +38,10 @@ function building(i,fly){const b=D.B[i];view='b';cur=null;const near=ON.filter(s
  if(fly&&flyTo){const c=cen(P(b[3]));flyTo(c[0],c[1],12,230)}marks()}
 $('chips').innerHTML=[['','全部'],...Object.entries(KIND).map(([k,v])=>[k,v[1]])].map(([k,n])=>`<button data-k="${k}" aria-pressed="${!k}">${n}</button>`).join('');
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;if(cur){close();if(innerWidth>=820)view='list'}if(goHome)goHome();for(const x of $('chips').children)x.setAttribute('aria-pressed',x==b);marks();if(view=='list')list()};
-body.onclick=e=>{const th=e.target.closest('.thr');if(th){const t=THREADS.find(t=>t.id==th.dataset.t),on=thread!=t;setThread(on?t:null);for(const x of body.querySelectorAll('.thr'))x.setAttribute('aria-pressed',on&&x==th);return}const r=e.target.closest('.row');if(r)r.dataset.s?story(r.dataset.s):building(+r.dataset.b,true)};
+body.onclick=e=>{if(e.target.closest('.play')&&cur){const id=cur.id;close();horror.start(id);return}const th=e.target.closest('.thr');if(th){const t=THREADS.find(t=>t.id==th.dataset.t),on=thread!=t;setThread(on?t:null);for(const x of body.querySelectorAll('.thr'))x.setAttribute('aria-pressed',on&&x==th);return}const r=e.target.closest('.row');if(r)r.dataset.s?story(r.dataset.s):building(+r.dataset.b,true)};
 $('find').oninput=()=>{marks();if(innerWidth>=820)list()};
 $('find').onkeydown=e=>{if(e.key=='Enter'){e.target.blur();list()}};
-$('bList').onclick=list;$('bTour').onclick=()=>story((ST.filter(s=>!kind||s.k==kind).find(s=>!seen.has(s.id))||ST[0]).id);$('bFind').onclick=findings;$('bWhy').onclick=why;
+$('bList').onclick=list;let horror=null;$('bTour').onclick=()=>{if(horror){close();horror.gate()}else story(ST[0].id)};$('bFind').onclick=findings;$('bWhy').onclick=why;
 $('sX').onclick=close;$('sPrev').onclick=()=>step(-1);$('sNext').onclick=()=>step(1);
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='Escape')close();if(cur&&e.key=='ArrowRight')step(1);if(cur&&e.key=='ArrowLeft')step(-1)});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h=='why'){if(view!='why')why()}else if(h&&(!cur||cur.id!=h))story(h)});
@@ -63,7 +63,7 @@ sun.position.set(-700,1100,500);S.add(hemi,sun);S.fog=new THREE.FogExp2(0,.0004)
 const hillP=P(D.A.find(a=>a[1]=='後山休閒步道')[2]);
 const H=(x,y)=>{if(x<-60||x>760||y>-40||!inside(x,y,hillP))return 0;const t=Math.min(1,edge(x,y,hillP)/110);return t*t*(3-2*t)*34};
 const geo=(pos,col,idx)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(col)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));if(idx)g.setIndex(idx);g.computeVertexNormals();return g};
-const lam=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
+const lam=(c,o={})=>{const m=new THREE.MeshLambertMaterial({color:c,...o});m.onBeforeCompile=DIRT.f;return m};
 let ord=0;
 const flatMat=c=>lam(c,{depthTest:false,depthWrite:false,side:THREE.DoubleSide});
 const flat=(g,c)=>{const X=g.index.array,p=g.attributes.position.array;for(let i=0;i<X.length;i+=3){const a=X[i]*3,b=X[i+1]*3,d=X[i+2]*3;if((p[b+2]-p[a+2])*(p[d]-p[a])-(p[b]-p[a])*(p[d+2]-p[a+2])<0){const t=X[i+1];X[i+1]=X[i+2];X[i+2]=t}}const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);const m=new THREE.Mesh(g,flatMat(c));m.renderOrder=ord++;m.receiveShadow=true;m.frustumCulled=false;S.add(m);return m};
@@ -118,6 +118,7 @@ const walls=new THREE.Mesh(wg,wallM),roofs=new THREE.Mesh(geo(rp,rc,ri),lam(0xff
 for(const m of[walls,roofs]){m.castShadow=m.receiveShadow=true;m.renderOrder=ord+2;S.add(m)}
 const rim=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lp,3)),new THREE.LineBasicMaterial({color:0xfff3cf,transparent:true,opacity:.3}));rim.renderOrder=ord+3;S.add(rim);
 // 樹
+const altG=[];let forest;const pines=[];
 {const t=[],busy=D.B.map(b=>P(b[3]));
  for(const r of D.T){const q=P(r);for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=0;d<l;d+=9)t.push([a[0]+(b[0]-a[0])*d/l,a[1]+(b[1]-a[1])*d/l,1])}}
  const trail=D.L.filter(l=>'fxtrsR'.includes(l[0])).map(l=>P(l[3]));
@@ -126,7 +127,7 @@ const rim=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('positi
   for(let x=x0;x<x1;x+=12)for(let y=y0;y<y1;y+=12){const X=x+rnd()*10,Y=y+rnd()*10;if(inside(X,Y,q)&&!nearL(X,Y,5)&&!busy.some(b=>inside(X,Y,b)))t.push([X,Y,1.15])}}
  const crown=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),lam(0xffffff),t.length),trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.35,.5,1,5),lam(0x5a4632),t.length),m=new THREE.Matrix4(),c=new THREE.Color();
  t.forEach(([x,y,k],i)=>{const s=k*(3.1+rnd()*1.7),g=H(x,y);m.makeScale(s,s*1.25,s).setPosition(x,g+s*1.9,y);crown.setMatrixAt(i,m);m.makeScale(1,s*1.4,1).setPosition(x,g+s*.6,y);trunk.setMatrixAt(i,m);crown.setColorAt(i,c.setHSL(.29+rnd()*.07,.28,.3+rnd()*.1))});
- for(const o of[crown,trunk]){o.castShadow=o==crown;o.receiveShadow=true;o.renderOrder=ord+2;o.frustumCulled=false;S.add(o)}}
+ forest={list:t,crown,trunk};for(const o of[crown,trunk]){o.castShadow=o==crown;o.receiveShadow=true;o.renderOrder=ord+2;o.frustumCulled=false;S.add(o)}}
 // ---------- 立體角色與物件（示意） ----------
 const add=(g,m,x,y,z,par=S)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.renderOrder=ord+4;o.castShadow=true;par.add(o);return o};
 const gm=document.createElement('canvas');gm.width=gm.height=64;{const x=gm.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.25,'#ffffffaa');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,64,64)}
@@ -142,7 +143,7 @@ const ls=ST.find(s=>s.id=='lady');{let best=0;for(let x=-200;x<60;x+=5)for(let y
 const redL=figure(0xb3201a,330,-250,1.6);redL.position.y=H(330,-250)+9;
 {const b=add(new THREE.CylinderGeometry(.5,.8,16,7),lam(0x5a4632),333,H(333,-250)+6,-251);b.castShadow=false;const r=add(new THREE.CylinderGeometry(.3,.5,11,6),b.material,330,H(330,-250)+9,-250.5);r.rotation.z=1.4;add(new THREE.IcosahedronGeometry(5.5,1),lam(0x3f6a3c),336,H(333,-250)+17,-252)}
 const mist=glow(0xeaf6ff,46,440,H(440,-215)+14,-215),dark=add(new THREE.IcosahedronGeometry(5,2),new THREE.MeshBasicMaterial({color:0x050807,transparent:true,opacity:.75}),440,H(440,-215)+12,-215);
-{const g=new THREE.Group();add(new THREE.BoxGeometry(12,1,6),lam(0xd9c9a0),0,3,0,g);for(const x of[-5,5])add(new THREE.CylinderGeometry(.5,.5,3,6),lam(0x8d7a58),x,1.5,0,g);for(const x of[-4.5,4.5]){add(new THREE.CylinderGeometry(.5,.5,3,8),lam(0xf7f1e0),x,5,0,g);glow(0xffa74d,9,x,7.4,0,g)}add(new THREE.BoxGeometry(5,5,.6),lam(0xf4ead0),0,6,-1.5,g);g.position.set(505,H(505,-290),-290);S.add(g)}
+{const g=new THREE.Group();add(new THREE.BoxGeometry(12,1,6),lam(0xd9c9a0),0,3,0,g);for(const x of[-5,5])add(new THREE.CylinderGeometry(.5,.5,3,6),lam(0x8d7a58),x,1.5,0,g);for(const x of[-4.5,4.5]){add(new THREE.CylinderGeometry(.5,.5,3,8),lam(0xf7f1e0),x,5,0,g);altG.push(glow(0xffa74d,9,x,7.4,0,g))}add(new THREE.BoxGeometry(5,5,.6),lam(0xf4ead0),0,6,-1.5,g);g.position.set(505,H(505,-290),-290);S.add(g)}
 // 分手橋
 {const l=D.L.find(l=>l[1]=='分手橋'),q=P(l[3]),a=q[0],b=q[q.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),g=new THREE.Group(),st=lam(0xe9dcc0),n=12;for(let i=0;i<n;i++){const t=(i+.5)/n,y=Math.sin(t*Math.PI)*3.4+.6,o=add(new THREE.BoxGeometry(L/n+.3,.9,5),st,(t-.5)*L,y,0,g);o.rotation.z=Math.cos(t*Math.PI)*.35;for(const z of[-2.3,2.3]){add(new THREE.BoxGeometry(.5,2.2,.4),st,(t-.5)*L,y+1.4,z,g);const r=add(new THREE.BoxGeometry(L/n+.4,.4,.5),lam(0xa8231a),(t-.5)*L,y+2.6,z,g);r.rotation.z=o.rotation.z}}g.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);g.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);S.add(g)}
 // 二一門（樹形拱門）
@@ -151,7 +152,7 @@ const mist=glow(0xeaf6ff,46,440,H(440,-215)+14,-215),dark=add(new THREE.Icosahed
 {const a=add(new THREE.TorusGeometry(5,.9,8,28),lam(0xe0cfae),-515,4.6,396);a.rotation.y=.5;const k=add(new THREE.BoxGeometry(5,7,2),lam(0x3fae52,{emissive:0x1c5a28}),552,tops[D.B.findIndex(b=>b[0]=='創新大樓')]+3.6,201);k.rotation.y=.4}
 // 鳳梨田與回頭的那一顆
 const pine=(x,z,s)=>{const g=new THREE.Group(),b=add(new THREE.SphereGeometry(1,10,8),lam(0xc98a2e),0,1.6,0,g);b.scale.set(1,1.4,1);for(let i=0;i<9;i++){const l=add(new THREE.ConeGeometry(.22,1.9,4),lam(0x4f8a45),Math.cos(i*.7)*.4,3.6,Math.sin(i*.7)*.4,g);l.rotation.set(Math.sin(i*.7)*.5,0,-Math.cos(i*.7)*.5)}g.position.set(x,0,z);g.scale.setScalar(s);S.add(g);return g};
-for(let i=0;i<7;i++)for(let j=0;j<5;j++)if(i!=3||j!=2)pine(580+i*10,-620+j*10,1.5);
+for(let i=0;i<7;i++)for(let j=0;j<5;j++)if(i!=3||j!=2)pines.push(pine(580+i*10,-620+j*10,1.5));
 const head=pine(610,-600,3.4);for(const s of[-1,1]){add(new THREE.SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:0x120805}),s*.36,2,.9,head)}{const m=add(new THREE.TorusGeometry(.32,.07,6,12,Math.PI),new THREE.MeshBasicMaterial({color:0x7a1410}),0,1.35,.98,head);m.rotation.z=Math.PI}
 // 紅布樹
 {add(new THREE.CylinderGeometry(1.3,2,13,8),lam(0x5a4632),-150,6.5,-668);add(new THREE.CylinderGeometry(1.95,2,2.6,10),lam(0xc3281d,{emissive:0x4a0c08}),-150,6,-668);for(const[x,y,z,r]of[[0,18,0,8],[6,15,2,5.5],[-6,15.5,-2,6]])add(new THREE.IcosahedronGeometry(r,1),lam(0x466e3e),-150+x,y,-668+z)}
@@ -223,9 +224,9 @@ document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.c.sus
 // 點建築
 let dn=null;$('gl').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,performance.now()]});
 $('gl').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6||performance.now()-dn[2]>500)return;const rc=new THREE.Raycaster();cam.updateMatrixWorld();rc.setFromCamera(new THREE.Vector2(e.clientX/W*2-1,1-e.clientY/HH*2),cam);const h=rc.intersectObjects([walls,roofs])[0];if(h)building((h.object==walls?own:rown)[h.faceIndex]);else if(view&&innerWidth<820)close()});
-function size(){W=innerWidth;HH=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,HH,false);cam.aspect=W/HH;cam.updateProjectionMatrix();pad()}
+function size(){W=innerWidth;HH=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,HH,false);cam.aspect=W/HH;cam.updateProjectionMatrix();if(horror)horror.size(W,HH);pad()}
 addEventListener('resize',size);new MutationObserver(pad).observe(document.body,{attributes:true,attributeFilter:['class']});
-function frame(t,once){if(!once)requestAnimationFrame(frame);if(document.hidden)return;
+function frame(t,once){if(!once)requestAnimationFrame(frame);if(document.hidden)return;if(horror&&horror.on){horror.frame(t);return}
  if(anim){const k=Math.min(1,(performance.now()-anim.t0)/anim.d),e=k*k*(3-2*k);
   if(anim.arc){const o=anim.p.clone().sub(anim.f),s=new THREE.Spherical().setFromVector3(o);s.theta+=anim.arc[0]*e;s.radius+=(anim.arc[1]-s.radius)*e;s.phi+=(anim.arc[2]-s.phi)*e;cam.position.setFromSpherical(s).add(anim.f)}
   else{O.target.lerpVectors(anim.f,anim.g,e);cam.position.lerpVectors(anim.p,anim.q,e)}
@@ -240,10 +241,13 @@ function frame(t,once){if(!once)requestAnimationFrame(frame);if(document.hidden)
  const da=Math.atan2(cam.position.x-610,cam.position.z+600);let df=da-head.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));head.rotation.y+=df*(calm?1:.03);
  if(dirty){cam.updateMatrixWorld();place();dirty=false}
  R.render(S,cam)}
+const bigHead=head;
+horror=HORROR({S,R,H,ON,D,P,inside,edge,cen,calm,esc,story,au:()=>au,toggleSound:()=>$('cSnd').onclick(),hemi,sun,wallM,lampPts:lamps[0],trees:forest,pines,
+ props:()=>[lady,redL,behind,bigHead,mist,dark,red,...altG,...fogs.map(f=>f.m),...wisps.map(w=>w.m),...ON.map(s=>s.ln)],onExit:()=>{R.setRenderTarget(null);light();marks();size();home()}});
 size();light();marks();cam.position.set(-500,900,1400);O.target.set(-20,0,60);home();if(calm||location.hash)anim.d=1;
-window.__map={frame,cam,O,go,flyTo,R};
+window.__map={horror,frame,cam,O,go,flyTo,R};
 requestAnimationFrame(frame);
 }catch(e){console.error(e);$('gl').hidden=$('ctl').hidden=true;list();$('shT').textContent='這個瀏覽器無法顯示 3D，先看清單'}
 const b=$('boot');b.style.opacity=0;b.style.pointerEvents='none';setTimeout(()=>b.remove(),700);
-const h=location.hash.slice(1);if(h=='why')why();else if(h&&ST.some(s=>s.id==h))story(h);else if(innerWidth>=820)list();
+const h=location.hash.slice(1);if(h=='walk'&&horror)horror.gate();else if(h=='why')why();else if(h&&ST.some(s=>s.id==h))story(h);else if(innerWidth>=820)list();
 }

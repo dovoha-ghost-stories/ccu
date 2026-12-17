@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>中正怪談地圖</title>
-<meta name="claude:search" content="國立中正大學校園怪談的 3D 互動地圖。可以旋轉縮放立體校園，點選標記閱讀寧靜湖、宿舍、後山等地的傳說、不同版本與來源，也能搜尋、分類和依序夜遊。濃霧深夜的校園，黑底血紅的介面，標記是飄動的舊符紙，可開啟風聲與鐘聲。另有故事解析，用紅線串起相關傳說並附學術文獻。又稱打貓學園怪談、鬼故事地圖。">
+<meta name="claude:search" content="國立中正大學校園怪談的 3D 互動地圖。可以旋轉縮放立體校園，點選標記閱讀寧靜湖、宿舍、後山等地的傳說、不同版本與來源，也能搜尋、分類和依序夜遊。濃霧深夜的校園，黑底血紅的介面，標記是飄動的舊符紙，可開啟風聲與鐘聲。可用第一人稱走進深夜校園，觸發 21 段怪談動畫。另有故事解析，用紅線串起相關傳說並附學術文獻。又稱打貓學園怪談、鬼故事地圖。">
 <meta name="description" content="國立中正大學校園怪談 3D 互動地圖：24 則傳說、各種版本與訪談紀錄。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,12 +111,51 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 @media(max-width:819px){body.open #bar{display:none}body.open #chips,body.open #find{display:none}body.open #cL,body.open #cR,body.open #cIn,body.open #cOut{display:none}}
 @media(max-height:560px){#cL,#cR,#cHome{display:none}}
 </style>
-<nav id="bar" aria-label="主要功能"><button id="bList">怪談清單</button><button id="bTour">開始夜遊</button><button id="bFind">訪談發現</button><button id="bWhy">故事解析</button></nav>
+<nav id="bar" aria-label="主要功能"><button id="bList">怪談清單</button><button id="bTour">走進校園</button><button id="bFind">訪談發現</button><button id="bWhy">故事解析</button></nav>
 <section id="sheet" hidden aria-live="polite"><div class="top"><b id="shT"></b><button id="sPrev">上一則</button><button id="sNext">下一則</button><button id="sX" aria-label="關閉">關閉</button></div><div id="body" tabindex="-1"></div></section>
+<style>
+#wui{position:fixed;inset:0;z-index:20;color:#cfc8b4}
+#pad{position:absolute;inset:0;touch-action:none;cursor:grab}
+.walking #tags,.walking header,.walking #ctl,.walking #bar,.walking #sheet,.walking #veil{display:none}
+#wtop{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;padding:calc(12px + var(--st)) 12px 0}
+#wtop button,#skip{height:44px;padding:0 14px;border-radius:2px;background:#000000a6;color:#b8ad97;font-size:14px;font-weight:700}#wtop span{flex:1}
+#guide{position:absolute;left:0;right:0;top:calc(66px + var(--st));text-align:center;font-size:14px;color:#a59b86;pointer-events:none;text-shadow:0 1px 4px #000}
+#arr{display:inline-block;width:26px;height:26px;vertical-align:middle;margin-right:8px}#arr path{fill:#b3362a}
+#act{position:absolute;left:50%;bottom:calc(19% + var(--sb));transform:translateX(-50%);padding:10px 30px 13px;background:#140403d9;border:1px solid #7c120d;color:#e8d9b6;text-align:center;animation:pulse 2.4s ease-in-out infinite;white-space:nowrap}
+#act small{display:block;font-size:13px;color:#b39d83}#act b{font:700 25px/1.2 var(--kai)}
+@keyframes pulse{50%{box-shadow:0 0 34px #a3140caa}}
+#stick{position:absolute;left:78px;top:calc(100% - 92px - var(--sb));width:96px;height:96px;margin:-48px;border:1px solid #cfc8b455;border-radius:50%;pointer-events:none;display:none}
+#knob{position:absolute;inset:28px;border-radius:50%;background:#cfc8b444}
+@media(pointer:coarse){#stick{display:block}#kb{display:none}}
+#kb{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:14px;color:#8d8472;pointer-events:none}
+#cap{position:absolute;left:24px;right:24px;bottom:calc(13% + var(--sb));text-align:center;font:700 clamp(22px,5.6vw,32px)/1.5 var(--kai);color:#d9d0bb;text-shadow:0 0 14px #000,0 0 5px #000;pointer-events:none;animation:cap 1.6s ease-out;text-wrap:balance}
+@keyframes cap{from{opacity:0;filter:blur(9px);letter-spacing:.28em}}
+#skip{position:absolute;right:12px;top:calc(12px + var(--st));display:none}
+.cutting #skip{display:block}.cutting #wtop,.cutting #guide,.cutting #stick,.cutting #kb,.cutting #act{display:none}
+#fin{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center}
+#fin[hidden]+*{}#fT{font:700 36px/1.2 var(--kai);color:#d9d0bb;text-shadow:0 0 26px #a3140c;text-wrap:balance}#fin p{margin:0 0 14px;font-size:14px;color:#9a8f7a}
+#fin button{width:min(280px,80vw);height:50px;border:1px solid #5a4a35;color:#d8cdb4;font-weight:700}#fin #fBack{background:var(--red);border-color:var(--red)}
+#gate{position:fixed;inset:0;z-index:30;overflow-y:auto;background:radial-gradient(ellipse at 50% 0,#2a0c09f2,#050404f5 65%);color:var(--bone)}
+#gate>div{max-width:860px;margin:auto;padding:calc(20px + var(--st)) 18px calc(40px + var(--sb))}
+#gate h2{font:700 42px/1.1 var(--kai);margin:0 0 10px;color:#e2d3b0;text-shadow:0 3px 22px #c01a10}#gate p{margin:0 0 14px;max-width:40em}
+.gb{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 26px}.gb button{height:50px;padding:0 20px;border:1px solid #5a4a35;font-weight:700}.gb #gWalk{background:var(--red);border-color:var(--red);color:#f3e3c4}.gb [aria-pressed=true]{border-color:var(--blood);color:var(--blood)}
+#gN{font-size:14px;color:#a3977f}#gList{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;margin-top:10px}
+#gList button{text-align:left;padding:12px 13px;background:#120b09e6;border:1px solid #3d1813;min-height:78px}#gList b{display:block;font:700 19px/1.3 var(--kai);color:#e2d3b0}#gList span{font-size:13px;color:#a3977f}#gList .seen{opacity:.58}
+.play{display:block;width:100%;height:50px;margin:4px 0 18px;background:var(--red);color:#f3e3c4;font-weight:700}
+</style>
+<div id="wui" hidden><div id="pad"></div><div id="stick"><div id="knob"></div></div>
+<div id="wtop"><button id="wOut">離開</button><span></span><button id="wSnd">聲音</button><button id="wMap">選地點</button></div>
+<div id="guide"><svg id="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 18-7-4-7 4z"/></svg><span id="nav"></span></div>
+<button id="act" hidden></button><div id="kb">W A S D 走路，拖曳看四周，Shift 跑步，E 互動</div>
+<div id="cap" aria-live="polite"></div><button id="skip">跳過</button>
+<div id="fin" hidden><div id="fT"></div><p id="fP"></p><button id="fBack">回到校園</button><button id="fSrc">看故事與出處</button><button id="fAgain">再看一次</button></div></div>
+<section id="gate" hidden><div><h2>走進校園</h2><p>深夜的中正大學，你手上只有一支手電筒。跟著箭頭走，靠近紅光就能觸發怪談。也可以直接從下面選一個地點。</p><p class="where">戴上耳機效果最好。內容陰暗，有鬼影和壓迫感的聲音。劇情依傳說改編，不是真實事件。</p>
+<div class="gb"><button id="gWalk">從正門走進去</button><button id="gScare" aria-pressed="false">突然驚嚇：關</button><button id="gX">返回</button></div><div id="gN"></div><div id="gList"></div></div></section>
 <div id="boot">別回頭⋯⋯</div>
 <script src="three.min.js"></script><script src="OrbitControls.js"></script>
-<script src="campus.js?v=5"></script><script src="stories.js"></script>
-<script src="analysis.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="campus.js?v=6"></script><script src="stories.js?v=6"></script>
+<script src="analysis.js?v=6"></script>
+<script src="horror.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

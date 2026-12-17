@@ -9,6 +9,8 @@
 | `stories.js` | 怪談內容、位置與來源。要新增或修改故事，只改這個檔案 |
 | `campus.js` | 校園建築、道路、水域（由 OpenStreetMap 轉出） |
 | `app.js` | 3D 地圖與介面 |
+| `horror.js` | 「走進校園」第一人稱模式與 21 段怪談動畫 |
+| `analysis.js` | 故事解析的文字與紅線設定 |
 | `index.html` | 頁面與樣式 |
 | `three.min.js`、`OrbitControls.js` | three.js r147（MIT 授權） |
 
