@@ -202,7 +202,12 @@ let au=null;$('cSnd').onclick=()=>{const b=$('cSnd');if(!au){const A=window.Audi
   const n=c.createBufferSource();n.buffer=nb;n.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=2.2;const w=c.createGain();w.gain.value=.8;n.connect(f).connect(w).connect(g);n.start();
   const lf=(fr,am,t)=>{const o=c.createOscillator(),a=c.createGain();o.frequency.value=fr;a.gain.value=am;o.connect(a).connect(t);o.start()};lf(.07,210,f.frequency);lf(.11,.4,w.gain);
   for(const[h,v]of[[46,.16],[48.7,.13],[69,.04]]){const o=c.createOscillator(),a=c.createGain();o.type='triangle';o.frequency.value=h;a.gain.value=v;o.connect(a).connect(g);o.start()}
-  au={c,g,on:false};window.bell=()=>{if(!au.on)return;const t=c.currentTime+.1;for(const[h,v,e]of[[196,.14,5],[466,.06,3.4],[587,.04,2.2]]){const o=c.createOscillator(),a=c.createGain();o.frequency.value=h;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+e);o.connect(a).connect(g);o.start(t);o.stop(t+e)}}}
+  au={c,g,on:false};// 校園四音鐘聲的小調版：Mi♭–Do–Re–Sol，低、慢、走音，尾音下沉
+  const ir=c.createBuffer(2,c.sampleRate*4,c.sampleRate);for(let k=0;k<2;k++){const z=ir.getChannelData(k);for(let i=0;i<z.length;i++)z[i]=(Math.random()*2-1)*Math.pow(1-i/z.length,2.6)}
+  const rv=c.createConvolver(),wet=c.createGain(),far=c.createBiquadFilter();rv.buffer=ir;wet.gain.value=.55;far.type='lowpass';far.frequency.value=2100;far.connect(g);far.connect(rv).connect(wet).connect(g);
+  let bus=null;window.bell=()=>{if(!au.on)return;const t=c.currentTime+.12;if(bus){bus.gain.cancelScheduledValues(t-.1);bus.gain.setTargetAtTime(0,t-.1,.12)}bus=c.createGain();bus.connect(far);
+   [261.63,220,246.94,164.81].forEach((f,i)=>{const s=t+i*1.15,last=i==3,len=last?6.5:3.6;for(const[r,v,e]of[[.5,.1,1],[1,.2,.9],[1.2,.09,.7],[1.5,.05,.55],[2,.12,.6],[2.74,.05,.35],[4.07,.03,.2]]){const o=c.createOscillator(),m=c.createGain();o.frequency.value=f*r;o.detune.setValueAtTime([-6,9,-12,0][i],s);if(last)o.detune.linearRampToValueAtTime(-55,s+len);
+    m.gain.setValueAtTime(0,s);m.gain.linearRampToValueAtTime(v,s+.012);m.gain.exponentialRampToValueAtTime(.0001,s+len*e);o.connect(m).connect(bus);o.start(s);o.stop(s+len*e+.05)}})}}
  au.on=!au.on;au.c.resume();au.g.gain.setTargetAtTime(au.on?.5:0,au.c.currentTime,.6);b.setAttribute('aria-pressed',au.on);b.textContent=au.on?'靜音':'聲音';if(au.on)setTimeout(bell,900)};
 document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.c.suspend():au.on&&au.c.resume()});
 // 點建築
