@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),D=CCU,ST=STORIES,ON=ST.filter(s=>s.acc>=0)
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('ccu-seen')||'[]'))}catch(e){}
-let kind='',cur=null,night=true,view='';
+let kind='',cur=null,thread=null,night=true,view='';
 const P=f=>{const o=[];for(let i=0;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
 const inside=(x,y,q)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++)if((q[i][1]>y)!=(q[j][1]>y)&&x<(q[j][0]-q[i][0])*(y-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c=!c;return c};
 const edge=(x,y,q)=>{let m=1e9;for(let i=0,j=q.length-1;i<q.length;j=i++){const a=q[j],b=q[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy))}return m};
@@ -12,8 +12,8 @@ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 // ---------- 介面 ----------
 const sheet=$('sheet'),body=$('body');
 const isV=s=>/^[SF]\d/.test(s);
-function open(title,html,nav){$('shT').textContent=title;body.innerHTML=html;body.scrollTop=0;sheet.hidden=false;document.body.classList.add('open');$('sPrev').hidden=$('sNext').hidden=!nav;dirty=true}
-function close(){sheet.hidden=true;document.body.classList.remove('open');cur=null;view='';setHash('');dirty=true;marks()}
+function open(title,html,nav){document.body.classList.toggle('wide',view=='why');if(view!='why'&&thread)setThread(null);$('shT').textContent=title;body.innerHTML=html;body.scrollTop=0;sheet.hidden=false;document.body.classList.add('open');$('sPrev').hidden=$('sNext').hidden=!nav;dirty=true}
+function close(){if(thread)setThread(null);sheet.hidden=true;document.body.classList.remove('wide');document.body.classList.remove('open');cur=null;view='';setHash('');dirty=true;marks()}
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
 const hit=s=>{const q=$('find').value.trim().toLowerCase();return(!kind||s.k==kind)&&(!q||(s.t+s.p+s.s+(s.n||'')+KIND[s.k][1]+s.v.map(v=>v[1]).join('')).toLowerCase().includes(q))};
 function list(){view='list';cur=null;const r=ST.filter(hit),q=$('find').value.trim();
@@ -31,18 +31,20 @@ function findings(){view='find';cur=null;open('小組田野訪談',`<h2>同一�
 <h3>從哪裡聽來</h3>${bars([['Dcard、網路',3],['學長姐',3],['室友',2],['老師',1],['親身經驗',1]],3)}<p class="where">一組可能有好幾個來源。</p>
 <h3>為什麼會一直傳下去</h3><p>「即便這最後是假的，我們也是會一代一代傳下去。」S03 認為，嚇學弟妹本身就是樂趣。</p><p>S04 的學生沒有特別往下傳，因為新生自己上 Dcard 查就知道了。</p><p>S02 反而有點失望：來中正以前很期待，結果「鬼故事比我想像中少很多」。</p>
 <h3>關於這張地圖</h3><p>「打貓學園怪談」小組製作，是「民雄學．學民雄」的課程作業。打貓是民雄的舊稱。</p><p>受訪者一律匿名，S 是學生訪談，F 是現場紀錄。這裡收錄的是傳說，沒有查證真假，也不追究當事人是誰。</p><p>建築、道路和水域來自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 貢獻者</a>（ODbL）。沒有樓層資料的建築高度是估計值，後山地形、樹木和立體角色都是示意。</p><p class="note">有些傳說提到死亡。如果你最近很難受，可以撥安心專線 1925，24 小時都有人接聽。</p>`,false);marks()}
+let setThread=t=>{thread=t};
+function why(){view='why';cur=null;open('故事解析',WHY(THREADS,ST),false);setHash('why');marks()}
 function building(i,fly){const b=D.B[i];view='b';cur=null;const near=ON.filter(s=>inside(s.x,s.y,P(b[3]))||edge(s.x,s.y,P(b[3]))<14);
  open('校園建築',`<h2>${esc(b[0]||'未命名建築')}</h2><p>${b[1]?`地上 ${b[1]} 層`:'OpenStreetMap 沒有樓層資料，圖上高度是估計值'}</p>${near.length?'<h3>這裡的怪談</h3>'+near.map(s=>`<button class="row" data-s="${s.id}"><i>${KIND[s.k][0]}</i><span><b>${esc(s.t)}</b></span></button>`).join(''):'<p>目前沒有收錄這裡的怪談。</p>'}`,false);
  if(fly&&flyTo){const c=cen(P(b[3]));flyTo(c[0],c[1],12,230)}marks()}
 $('chips').innerHTML=[['','全部'],...Object.entries(KIND).map(([k,v])=>[k,v[1]])].map(([k,n])=>`<button data-k="${k}" aria-pressed="${!k}">${n}</button>`).join('');
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;if(cur){close();if(innerWidth>=820)view='list'}if(goHome)goHome();for(const x of $('chips').children)x.setAttribute('aria-pressed',x==b);marks();if(view=='list')list()};
-body.onclick=e=>{const r=e.target.closest('.row');if(r)r.dataset.s?story(r.dataset.s):building(+r.dataset.b,true)};
+body.onclick=e=>{const th=e.target.closest('.thr');if(th){const t=THREADS.find(t=>t.id==th.dataset.t),on=thread!=t;setThread(on?t:null);for(const x of body.querySelectorAll('.thr'))x.setAttribute('aria-pressed',on&&x==th);return}const r=e.target.closest('.row');if(r)r.dataset.s?story(r.dataset.s):building(+r.dataset.b,true)};
 $('find').oninput=()=>{marks();if(innerWidth>=820)list()};
 $('find').onkeydown=e=>{if(e.key=='Enter'){e.target.blur();list()}};
-$('bList').onclick=list;$('bTour').onclick=()=>story((ST.filter(s=>!kind||s.k==kind).find(s=>!seen.has(s.id))||ST[0]).id);$('bFind').onclick=findings;
+$('bList').onclick=list;$('bTour').onclick=()=>story((ST.filter(s=>!kind||s.k==kind).find(s=>!seen.has(s.id))||ST[0]).id);$('bFind').onclick=findings;$('bWhy').onclick=why;
 $('sX').onclick=close;$('sPrev').onclick=()=>step(-1);$('sNext').onclick=()=>step(1);
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='Escape')close();if(cur&&e.key=='ArrowRight')step(1);if(cur&&e.key=='ArrowLeft')step(-1)});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&(!cur||cur.id!=h))story(h)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h=='why'){if(view!='why')why()}else if(h&&(!cur||cur.id!=h))story(h)});
 const cen=q=>{let a=0,x=0,y=0;for(let i=0,j=q.length-1;i<q.length;j=i++){const f=q[j][0]*q[i][1]-q[i][0]*q[j][1];a+=f;x+=(q[j][0]+q[i][0])*f;y+=(q[j][1]+q[i][1])*f}return[x/(3*a),y/(3*a)]};
 let goHome=null,dirty=true,flyTo=null,marks=()=>{};
 
@@ -166,7 +168,12 @@ D.B.forEach((b,i)=>{if(!b[0]||b[2]=='h'||/變電所|設施|水廠/.test(b[0]))re
 for(const[n,x,y]of[['寧靜湖',-40,505],['後山',400,-390],['大草皮',-147,60],['噴水池',123,96],['操場',-250,20],['鳳凰大道',-60,-40],['正門',-205,545],['往南華大學',330,-745],['清園',45,118]]){const e=document.createElement('span');e.className='lb';e.textContent=n;labels.push({e,v:new V(x,H(x,y)+4,y),r:1})}
 labels.sort((a,b)=>a.r-b.r).forEach(l=>{T.append(l.e);l.w=0});
 for(const s of ON){const b=document.createElement('button');b.className='pin';b.innerHTML=`<i>${KIND[s.k][0]}</i>`;b.setAttribute('aria-label',`${s.t}，${s.p}`);b.onclick=()=>story(s.id);T.append(b);s.e=b;s.v3=new V(s.x,s.gy+s.h,s.y)}
-marks=()=>{for(const s of ON){s.show=hit(s)||s==cur;s.e.hidden=s.ln.visible=false;s.ln.visible=s.show;s.e.classList.toggle('seen',seen.has(s.id));s.e.classList.toggle('on',s==cur)}dirty=true};
+marks=()=>{for(const s of ON){s.show=thread?thread.ids.includes(s.id):hit(s)||s==cur;s.e.hidden=s.ln.visible=false;s.ln.visible=s.show;s.e.classList.toggle('seen',seen.has(s.id));s.e.classList.toggle('on',s==cur)}dirty=true};
+const red=new THREE.Group();S.add(red);
+setThread=t=>{thread=t;for(const o of[...red.children]){red.remove(o);o.geometry.dispose()}marks();if(!t)return;
+ const p=ON.filter(s=>t.ids.includes(s.id)).sort((a,b)=>t.ids.indexOf(a.id)-t.ids.indexOf(b.id)).map(s=>s.v3);
+ for(let i=1;i<p.length;i++){const m=p[i-1].clone().lerp(p[i],.5);m.y+=Math.min(60,p[i-1].distanceTo(p[i])*.16);const c=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p[i-1],m,p[i]),24,1.5,6),new THREE.MeshBasicMaterial({color:0xd0281a,fog:false,depthTest:false,transparent:true,opacity:.9}));c.renderOrder=ord+9;red.add(c)}
+ const b=new THREE.Box3().setFromPoints(p),c=b.getCenter(new V()),z=b.getSize(new V());flyTo(c.x,c.z,10,Math.max(300,Math.hypot(z.x,z.z)*(W/HH<.8?1.75:1.5)+170))};
 const q3=new V();let W=1,HH=1;
 function place(){const used=[];const pr=v=>{q3.copy(v).project(cam);return q3.z<1?[(q3.x+1)/2*W,(1-q3.y)/2*HH,q3.z]:null};
  const ps=ON.filter(s=>s.show).map(s=>({s,p:pr(s.v3)}));for(const s of ON)if(!s.show)s.e.hidden=true;
@@ -178,7 +185,7 @@ function place(){const used=[];const pr=v=>{q3.copy(v).project(cam);return q3.z<
 // ---------- 鏡頭 ----------
 let anim=null;
 function go(tx,ty,tz,px,py,pz){const a={t0:performance.now(),f:O.target.clone(),g:new V(tx,ty,tz),p:cam.position.clone(),q:new V(px,py,pz),d:calm?1:1300};anim=a;dirty=true}
-const pad=()=>{const op=document.body.classList.contains('open'),wide=innerWidth>=820;cam.setViewOffset(W,HH,op&&wide?-190:0,op&&!wide?HH*.2:0,W,HH);dirty=true};
+const pad=()=>{const op=document.body.classList.contains('open'),wide=innerWidth>=820;cam.setViewOffset(W,HH,op&&wide?-sheet.offsetWidth/2:0,op&&!wide?HH*.2:0,W,HH);dirty=true};
 flyTo=(x,z,y,dist)=>{pad();const a=O.getAzimuthalAngle(),pol=top?.05:1.02,g=H(x,z)+y;if(W/HH<.8)dist*=1.25;go(x,g,z,x+Math.sin(a)*Math.sin(pol)*dist,g+Math.cos(pol)*dist,z+Math.cos(a)*Math.sin(pol)*dist)};
 let top=false;goHome=()=>home();
 function home(){pad();const k=Math.max(1,1.15/(W/HH))**.75;const d=W/HH<.8?1800:1230*k,a=-.32,p=top?.05:.86;const tx=W/HH<.8?-130:-30,tz=W/HH<.8?110:80;go(tx,0,tz,tx+Math.sin(a)*Math.sin(p)*d,Math.cos(p)*d,tz+Math.cos(a)*Math.sin(p)*d)}
@@ -217,7 +224,7 @@ document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.c.sus
 let dn=null;$('gl').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,performance.now()]});
 $('gl').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6||performance.now()-dn[2]>500)return;const rc=new THREE.Raycaster();cam.updateMatrixWorld();rc.setFromCamera(new THREE.Vector2(e.clientX/W*2-1,1-e.clientY/HH*2),cam);const h=rc.intersectObjects([walls,roofs])[0];if(h)building((h.object==walls?own:rown)[h.faceIndex]);else if(view&&innerWidth<820)close()});
 function size(){W=innerWidth;HH=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,HH,false);cam.aspect=W/HH;cam.updateProjectionMatrix();pad()}
-addEventListener('resize',size);new MutationObserver(pad).observe(sheet,{attributes:true,attributeFilter:['hidden']});
+addEventListener('resize',size);new MutationObserver(pad).observe(document.body,{attributes:true,attributeFilter:['class']});
 function frame(t,once){if(!once)requestAnimationFrame(frame);if(document.hidden)return;
  if(anim){const k=Math.min(1,(performance.now()-anim.t0)/anim.d),e=k*k*(3-2*k);
   if(anim.arc){const o=anim.p.clone().sub(anim.f),s=new THREE.Spherical().setFromVector3(o);s.theta+=anim.arc[0]*e;s.radius+=(anim.arc[1]-s.radius)*e;s.phi+=(anim.arc[2]-s.phi)*e;cam.position.setFromSpherical(s).add(anim.f)}
@@ -238,5 +245,5 @@ window.__map={frame,cam,O,go,flyTo,R};
 requestAnimationFrame(frame);
 }catch(e){console.error(e);$('gl').hidden=$('ctl').hidden=true;list();$('shT').textContent='這個瀏覽器無法顯示 3D，先看清單'}
 const b=$('boot');b.style.opacity=0;b.style.pointerEvents='none';setTimeout(()=>b.remove(),700);
-const h=location.hash.slice(1);if(h&&ST.some(s=>s.id==h))story(h);else if(innerWidth>=820)list();
+const h=location.hash.slice(1);if(h=='why')why();else if(h&&ST.some(s=>s.id==h))story(h);else if(innerWidth>=820)list();
 }
