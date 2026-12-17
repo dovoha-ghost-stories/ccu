@@ -199,8 +199,11 @@ $('cDay').onclick=()=>{night=!night;light()};
 // 環境音：風聲、低鳴、遠處鐘聲（全部即時合成，預設關閉）
 let au=null;$('cSnd').onclick=()=>{const b=$('cSnd');if(!au){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A(),g=c.createGain();g.gain.value=0;g.connect(c.destination);
   const nb=c.createBuffer(1,c.sampleRate*6,c.sampleRate),d=nb.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2}for(let i=0;i<4000;i++){const k=i/4000;d[d.length-4000+i]=d[d.length-4000+i]*(1-k)+d[i]*k}
-  const n=c.createBufferSource();n.buffer=nb;n.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=2.2;const w=c.createGain();w.gain.value=.8;n.connect(f).connect(w).connect(g);n.start();
-  const lf=(fr,am,t)=>{const o=c.createOscillator(),a=c.createGain();o.frequency.value=fr;a.gain.value=am;o.connect(a).connect(t);o.start()};lf(.07,210,f.frequency);lf(.11,.4,w.gain);
+  const n=c.createBufferSource();n.buffer=nb;n.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=2.2;const w=c.createGain();w.gain.value=0;n.connect(f).connect(w).connect(g);n.start();
+  const lf=(fr,am,t)=>{const o=c.createOscillator(),a=c.createGain();o.frequency.value=fr;a.gain.value=am;o.connect(a).connect(t);o.start()};lf(.13,60,f.frequency);
+  // 陣風：約三成時間無風，其餘強弱、長短、音色都隨機
+  let calmed=true;const gust=()=>{const q=!calmed&&Math.random()<.42,v=q?0:.05+Math.pow(Math.random(),1.7)*.4,up=q?2.2:.7+Math.random()*1.8,hold=q?4+Math.random()*6:2+Math.random()*4.5,t=c.currentTime;calmed=q;
+   w.gain.setTargetAtTime(v,t,up*.6);f.frequency.setTargetAtTime(260+v*900+Math.random()*90,t,up*.8);window.__wind=v;setTimeout(gust,(up+hold)*1000)};gust();
   for(const[h,v]of[[46,.16],[48.7,.13],[69,.04]]){const o=c.createOscillator(),a=c.createGain();o.type='triangle';o.frequency.value=h;a.gain.value=v;o.connect(a).connect(g);o.start()}
   au={c,g,on:false};// 校園四音鐘聲的小調版：Mi♭–Do–Re–Sol，低、慢、走音，尾音下沉
   const ir=c.createBuffer(2,c.sampleRate*4,c.sampleRate);for(let k=0;k<2;k++){const z=ir.getChannelData(k);for(let i=0;i<z.length;i++)z[i]=(Math.random()*2-1)*Math.pow(1-i/z.length,2.6)}
