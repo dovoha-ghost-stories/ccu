@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>中正怪談地圖</title>
+<meta name="claude:search" content="國立中正大學校園怪談的 3D 互動地圖。可以旋轉縮放立體校園，點選標記閱讀寧靜湖、宿舍、後山等地的傳說、不同版本與來源，也能搜尋、分類和依序夜遊。夜色中的紙紮風格校園，搭配符紙黃的故事卡。又稱打貓學園怪談、鬼故事地圖。">
+<meta name="description" content="國立中正大學校園怪談 3D 互動地圖：24 則傳說、各種版本與訪談紀錄。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 夜裡的紙紮校園：墨綠地面、紙色樓房；介面是符紙黃配硃砂 */
+:root{color-scheme:light;--night:#14201d;--paper:#f2d27a;--paper2:#e6bf58;--ink:#2b1409;--red:#a8231a;--bone:#f4ead0;--kai:"LXGW WenKai TC","Kaiti TC","DFKai-SB",serif;--sl:env(safe-area-inset-left,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night)}
+body{font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--bone)}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#tags{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#tags>*{position:absolute;left:0;top:0;will-change:transform}
+.lb{font-size:13px;font-weight:500;line-height:1.2;white-space:nowrap;color:#fff6dc;text-shadow:0 0 3px #0b1411,0 0 3px #0b1411,0 1px 5px #0b1411}
+.day .lb{color:#26301f;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
+.pin{pointer-events:auto;width:44px;height:44px;margin:-44px 0 0 -22px;display:grid;place-items:center}
+.pin i{width:34px;height:34px;border-radius:7px;background:var(--red);color:#ffe9b8;font:700 20px/34px var(--kai);text-align:center;box-shadow:0 0 0 2px #ffe0a0,0 0 18px #ff9a4a88}
+.pin.seen i{background:#6b4a3c}
+.pin.mini i{width:14px;height:14px;font-size:0;border-radius:50%}
+.pin.on i{width:42px;height:42px;font-size:25px;line-height:42px;background:var(--paper);color:var(--red);box-shadow:0 0 0 3px var(--red),0 0 30px #ffd27a}
+header{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--st)) 16px 0 calc(16px + var(--sl));pointer-events:none}
+header>*{pointer-events:auto}
+h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;text-shadow:0 2px 12px #0b1411}
+.day h1{color:#2b1409;text-shadow:0 0 10px #fff}
+#find{display:block;margin-top:10px;width:min(330px,calc(100% - 60px));height:44px;border:0;border-radius:8px;padding:0 14px;background:#f4ead0;color:var(--ink)}
+#find::placeholder{color:#6d5a44}
+#chips{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none;padding:3px 0;max-width:calc(100% - 56px)}
+#chips button{flex:none;height:44px;padding:0 13px;border-radius:8px;background:#0e1815d9;font-size:14px}
+#chips button[aria-pressed=true]{background:var(--red);color:#fff}
+#ctl{position:fixed;right:12px;top:calc(12px + var(--st));display:grid;gap:8px}
+#ctl button{width:44px;height:44px;border-radius:8px;background:#0e1815d9;display:grid;place-items:center;font-size:13px;font-weight:700}
+#ctl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<canvas id="gl" aria-label="中正大學 3D 校園地圖"></canvas>
+<div id="tags"></div>
+<header>
+ <h1>中正怪談地圖</h1>
+ <input id="find" type="search" placeholder="搜尋地點、情節或建築" aria-label="搜尋地點、情節或建築" autocomplete="off">
+ <div id="chips" role="group" aria-label="依類型篩選"></div>
+</header>
+<div id="ctl">
+ <button id="cDay" aria-label="切換白天或夜晚">白天</button>
+ <button id="cTop" aria-label="切換俯視或立體">俯視</button>
+ <button id="cIn" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+ <button id="cOut" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+ <button id="cL" aria-label="向左旋轉"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M7 2v4h4"/></svg></button>
+ <button id="cR" aria-label="向右旋轉"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M17 2v4h-4"/></svg></button>
+ <button id="cHome" aria-label="回到全景"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></button>
+</div>
+<style>
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 16px calc(12px + var(--sb));background:linear-gradient(#14201d00,#0b1411e6)}
+#bar button{flex:1;height:48px;border-radius:8px;background:var(--paper);color:var(--ink);font-weight:700;white-space:nowrap}
+#bar #bTour{background:var(--red);color:#fff}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:62%;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-top:5px solid var(--red);box-shadow:0 -8px 40px #0009}
+#sheet>.top{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 18px;border-bottom:1px solid #a8231a55}
+#sheet>.top b{flex:1;font-size:14px;color:var(--red)}
+#sheet>.top button{min-width:44px;height:44px;padding:0 10px;border-radius:8px;font-weight:700;font-size:15px}
+#body{overflow-y:auto;overscroll-behavior:contain;padding:16px 18px calc(22px + var(--sb))}
+#body h2{font:700 32px/1.15 var(--kai);margin:0 0 4px;color:var(--red);text-wrap:balance}
+#body h3{font-size:16px;margin:22px 0 6px}
+#body p{margin:0 0 12px}
+.lead{font-size:18px;line-height:1.75}
+.where{font-size:14px;font-weight:500}
+.ver{margin:0;padding:0;list-style:none}
+.ver li{padding:10px 0;border-top:1px solid #a8231a44}
+.ver a,.ver b{display:block;font-size:14px;font-weight:700;color:var(--red)}
+.note{background:var(--paper2);padding:12px 14px;border-radius:6px}
+.row{display:grid;grid-template-columns:40px 1fr;gap:12px;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid #a8231a44;align-items:center}
+.row i{width:38px;height:38px;border-radius:7px;background:var(--red);color:#ffe9b8;font:700 22px/38px var(--kai);text-align:center}
+.row.seen i{background:#7d5c45}
+.row b{display:block;line-height:1.35}.row span span{font-size:14px;display:block;line-height:1.4}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.big div{font-size:14px;line-height:1.35}.big b{display:block;font:700 44px/1 var(--kai);color:var(--red)}
+.hb{display:grid;grid-template-columns:6.2em 1fr 2.6em;gap:8px;align-items:center;font-size:15px;margin:7px 0}
+.hb u{height:18px;background:var(--red);display:block}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--night);font:700 24px var(--kai);transition:opacity .6s}
+@media(min-width:820px){
+ #sheet{right:auto;top:0;bottom:0;width:380px;max-height:none;border-top:0;border-right:5px solid var(--red)}
+ body.open header{left:380px}body.open #bar{left:380px}
+ #bar{justify-content:center}#bar button{flex:0 1 170px}
+}
+@media(max-width:819px){body.open #bar{display:none}body.open #chips,body.open #find{display:none}body.open #cL,body.open #cR,body.open #cIn,body.open #cOut{display:none}}
+@media(max-height:560px){#cL,#cR{display:none}}
+</style>
+<nav id="bar" aria-label="主要功能"><button id="bList">怪談清單</button><button id="bTour">開始夜遊</button><button id="bFind">訪談發現</button></nav>
+<section id="sheet" hidden aria-live="polite"><div class="top"><b id="shT"></b><button id="sPrev">上一則</button><button id="sNext">下一則</button><button id="sX" aria-label="關閉">關閉</button></div><div id="body" tabindex="-1"></div></section>
+<div id="boot">正在點燈⋯⋯</div>
+<script src="three.min.js"></script><script src="OrbitControls.js"></script>
+<script src="campus.js"></script><script src="stories.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
