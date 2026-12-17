@@ -58,8 +58,8 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
  <div id="chips" role="group" aria-label="依類型篩選"></div>
 </header>
 <div id="ctl">
- <button id="cDay" aria-label="切換白天或夜晚">白天</button>
- <button id="cSnd" aria-label="開啟或關閉環境音" aria-pressed="false">聲音</button>
+ <button id="cDay"></button>
+ <button id="cSnd"></button>
  <button id="cTop" aria-label="切換俯視或立體">俯視</button>
  <button id="cIn" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
  <button id="cOut" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -118,7 +118,7 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 #pad{position:absolute;inset:0;touch-action:none;cursor:grab}
 .walking #tags,.walking header,.walking #ctl,.walking #bar,.walking #sheet,.walking #veil{display:none}
 #wtop{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;padding:calc(12px + var(--st)) 12px 0}
-#wtop button,#skip{height:44px;padding:0 14px;border-radius:2px;background:#000000a6;color:#b8ad97;font-size:14px;font-weight:700}#wtop span{flex:1}
+#wtop button,#skip{height:44px;padding:0 14px;border-radius:2px;background:#000000a6;color:#b8ad97;font-size:14px;font-weight:700}#wtop span{flex:1}#wtop #wSnd{width:44px;padding:0;display:grid;place-items:center}#wSnd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #guide{position:absolute;left:0;right:0;top:calc(66px + var(--st));text-align:center;font-size:14px;color:#a59b86;pointer-events:none;text-shadow:0 1px 4px #000}
 #arr{display:inline-block;width:26px;height:26px;vertical-align:middle;margin-right:8px}#arr path{fill:#b3362a}
 #act{position:absolute;left:50%;bottom:calc(19% + var(--sb));transform:translateX(-50%);padding:10px 30px 13px;background:#140403d9;border:1px solid #7c120d;color:#e8d9b6;text-align:center;animation:pulse 2.4s ease-in-out infinite;white-space:nowrap}
@@ -144,7 +144,7 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 .play{display:block;width:100%;height:50px;margin:4px 0 18px;background:var(--red);color:#f3e3c4;font-weight:700}
 </style>
 <div id="wui" hidden><div id="pad"></div><div id="stick"><div id="knob"></div></div>
-<div id="wtop"><button id="wOut">離開</button><span></span><button id="wSnd">聲音</button><button id="wMap">選地點</button></div>
+<div id="wtop"><button id="wOut">離開</button><span></span><button id="wSnd"></button><button id="wMap">選地點</button></div>
 <div id="guide"><svg id="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 18-7-4-7 4z"/></svg><span id="nav"></span></div>
 <button id="act" hidden></button><div id="kb">W A S D 走路，拖曳看四周，Shift 跑步，E 互動</div>
 <div id="cap" aria-live="polite"></div><button id="skip">跳過</button>
@@ -153,9 +153,9 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 <div class="gb"><button id="gWalk">從正門走進去</button><button id="gScare" aria-pressed="false">突然驚嚇：關</button><button id="gX">返回</button></div><div id="gN"></div><div id="gList"></div></div></section>
 <div id="boot">別回頭⋯⋯</div>
 <script src="three.min.js"></script><script src="OrbitControls.js"></script>
-<script src="campus.js?v=6"></script><script src="stories.js?v=6"></script>
-<script src="analysis.js?v=6"></script>
-<script src="horror.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="campus.js?v=7"></script><script src="stories.js?v=7"></script>
+<script src="analysis.js?v=7"></script>
+<script src="horror.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

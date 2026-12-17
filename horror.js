@@ -173,7 +173,7 @@ function cutFrame(){const t=(performance.now()-cut.t0)/1000,c=cut;U.fa.value=Mat
 
 // ---------- 介面 ----------
 function gate(){$('gList').innerHTML=SPOT.map(p=>`<button data-g="${p.s.id}"${done.has(p.s.id)?' class="seen"':''}><b>${E.esc(p.s.t)}</b><span>${E.esc(p.s.p)}</span></button>`).join('');$('gN').textContent=`${SPOT.length} 個地點，已體驗 ${done.size} 個`;$('gScare').setAttribute('aria-pressed',scare);$('gScare').textContent=scare?'突然驚嚇：開':'突然驚嚇：關';$('gWalk').textContent=mode?'回到校園':'從正門走進去';$('gate').hidden=false;$('gate').scrollTop=0}
-function sync(){$('wSnd').textContent=on()?'靜音':'聲音'}
+function sync(){}
 $('gList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=SPOT.find(p=>p.s.id==b.dataset.g);if(mode){stopCut();mode='walk';mark.visible=true;S.fog.density=.026;$('gate').hidden=true;put(p)}else enter(p)};
 $('gWalk').onclick=()=>{if(mode)$('gate').hidden=true;else enter(null)};$('gX').onclick=()=>{$('gate').hidden=true;if(!mode)onExit()};
 $('gScare').onclick=()=>{scare=!scare;save();gate()};

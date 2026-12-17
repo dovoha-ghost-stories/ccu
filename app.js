@@ -46,6 +46,12 @@ $('sX').onclick=close;$('sPrev').onclick=()=>step(-1);$('sNext').onclick=()=>ste
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='Escape')close();if(cur&&e.key=='ArrowRight')step(1);if(cur&&e.key=='ArrowLeft')step(-1)});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h=='why'){if(view!='why')why()}else if(h&&(!cur||cur.id!=h))story(h)});
 const cen=q=>{let a=0,x=0,y=0;for(let i=0,j=q.length-1;i<q.length;j=i++){const f=q[j][0]*q[i][1]-q[i][0]*q[j][1];a+=f;x+=(q[j][0]+q[i][0])*f;y+=(q[j][1]+q[i][1])*f}return[x/(3*a),y/(3*a)]};
+// 圖示顯示目前狀態；說明文字寫狀態與按下後的動作
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,SPK='<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>';
+const icon=(b,d,l)=>{b.innerHTML=svg(d);b.setAttribute('aria-label',l);b.title=l};
+const sndIcon=on=>{for(const i of['cSnd','wSnd'])icon($(i),SPK+(on?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'),on?'目前有聲音，按下靜音':'目前靜音，按下開啟聲音')};
+const dayIcon=n=>icon($('cDay'),n?'<path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z" fill="currentColor"/>':'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/>',n?'目前是夜晚，按下切換到白天':'目前是白天，按下切換到夜晚');
+sndIcon(false);dayIcon(true);
 let goHome=null,dirty=true,flyTo=null,marks=()=>{};
 
 // ---------- 3D ----------
@@ -199,13 +205,13 @@ const fogs=[],wisps=[];{const c=document.createElement('canvas');c.width=c.heigh
  const sp=[[-100,440],[-30,480],[-180,400],[-260,350],[-420,330],[-520,380],[-560,300],[330,-250],[250,-330],[440,-210],[510,-280],[150,-100],[0,120],[-200,60],[200,150],[560,220],[720,180],[610,-590],[-150,-650],[-350,440]];
  for(const[X,Z]of sp){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,color:0x93a5a0,transparent:true,opacity:.3,depthWrite:false,fog:false}));const w=150+rnd()*150;m.scale.set(w,w*.42,1);m.renderOrder=ord+6;S.add(m);fogs.push({m,X,Z,y:H(X,Z)+13,p:rnd()*9,w})}
  for(const[X,Z,R]of[[-90,450,70],[-230,360,40],[330,-250,90],[450,-230,80],[610,-600,60],[-150,-660,50],[-480,360,60]])for(let i=0;i<4;i++)wisps.push({m:glow(i%3?0x55c9a0:0x6aa6e0,9+rnd()*7,0,0,0),X,Z,R:R*(.4+rnd()*.7),p:rnd()*6.3,v:.1+rnd()*.16})}
-function light(){document.body.classList.toggle('day',!night);$('cDay').textContent=night?'白天':'夜晚';
+function light(){document.body.classList.toggle('day',!night);dayIcon(night);
  sky.set(night?0x0a1110:0x9aa19a);S.background=sky;S.fog.color.copy(sky);
  hemi.color.set(night?0x7f9c9c:0xd4dcdc);hemi.groundColor.set(night?0x241c1a:0x77736a);hemi.intensity=night?.2:.5;sun.color.set(night?0xa9c6cc:0xdfe2da);sun.intensity=night?.2:.42;
  wallM.emissiveIntensity=night?1:0;lamps[0].visible=mist.visible=night;rim.material.opacity=night?.2:.4;rim.material.color.set(night?0xb8c4b4:0x4d4a42);for(const f of fogs)f.m.material.opacity=f.o=night?.3:.42;for(const w of wisps)w.m.visible=night;R.shadowMap.needsUpdate=true;dirty=true}
 $('cDay').onclick=()=>{night=!night;light()};
 // 環境音：風聲、低鳴、遠處鐘聲（全部即時合成，預設關閉）
-let au=null;$('cSnd').onclick=()=>{const b=$('cSnd');if(!au){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A(),g=c.createGain();g.gain.value=0;g.connect(c.destination);
+let au=null;$('cSnd').onclick=()=>{if(!au){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A(),g=c.createGain();g.gain.value=0;g.connect(c.destination);
   const nb=c.createBuffer(1,c.sampleRate*6,c.sampleRate),d=nb.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2}for(let i=0;i<4000;i++){const k=i/4000;d[d.length-4000+i]=d[d.length-4000+i]*(1-k)+d[i]*k}
   const n=c.createBufferSource();n.buffer=nb;n.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=2.2;const w=c.createGain();w.gain.value=0;n.connect(f).connect(w).connect(g);n.start();
   const lf=(fr,am,t)=>{const o=c.createOscillator(),a=c.createGain();o.frequency.value=fr;a.gain.value=am;o.connect(a).connect(t);o.start()};lf(.13,60,f.frequency);
@@ -219,7 +225,7 @@ let au=null;$('cSnd').onclick=()=>{const b=$('cSnd');if(!au){const A=window.Audi
   let bus=null;window.bell=()=>{if(!au.on)return;const t=c.currentTime+.12;if(bus){bus.gain.cancelScheduledValues(t-.1);bus.gain.setTargetAtTime(0,t-.1,.12)}bus=c.createGain();bus.connect(far);
    [261.63,220,246.94,164.81].forEach((f,i)=>{const s=t+i*1.15,last=i==3,len=last?6.5:3.6;for(const[r,v,e]of[[.5,.1,1],[1,.2,.9],[1.2,.09,.7],[1.5,.05,.55],[2,.12,.6],[2.74,.05,.35],[4.07,.03,.2]]){const o=c.createOscillator(),m=c.createGain();o.frequency.value=f*r;o.detune.setValueAtTime([-6,9,-12,0][i],s);if(last)o.detune.linearRampToValueAtTime(-55,s+len);
     m.gain.setValueAtTime(0,s);m.gain.linearRampToValueAtTime(v,s+.012);m.gain.exponentialRampToValueAtTime(.0001,s+len*e);o.connect(m).connect(bus);o.start(s);o.stop(s+len*e+.05)}})}}
- au.on=!au.on;au.c.resume();au.g.gain.setTargetAtTime(au.on?.5:0,au.c.currentTime,.6);b.setAttribute('aria-pressed',au.on);b.textContent=au.on?'靜音':'聲音';if(au.on)setTimeout(bell,900)};
+ au.on=!au.on;au.c.resume();au.g.gain.setTargetAtTime(au.on?.5:0,au.c.currentTime,.6);sndIcon(au.on);if(au.on)setTimeout(bell,900)};
 document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.c.suspend():au.on&&au.c.resume()});
 // 點建築
 let dn=null;$('gl').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,performance.now()]});
