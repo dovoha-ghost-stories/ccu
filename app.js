@@ -22,7 +22,7 @@ function list(){view='list';cur=null;const r=ST.filter(hit),q=$('find').value.tr
 function story(id,fly=true){const s=ST.find(s=>s.id==id);if(!s)return;cur=s;view='story';seen.add(id);try{localStorage.setItem('ccu-seen',JSON.stringify([...seen]))}catch(e){}
  const field=s.v.filter(v=>isV(v[0])).length;
  open(KIND[s.k][1]+'怪談',`<h2>${esc(s.t)}</h2><p class="where">${esc(s.p)}${s.acc==1?'':s.acc==0?'（約略位置）':'（位置待確認，未標在地圖上）'}</p><p class="lead">${esc(s.s)}</p><h3>${s.v.length>1?`${s.v.length} 個版本怎麼說`:'出處'}</h3><ul class="ver">${s.v.map(([k,t])=>`<li>${isV(k)?`<b>${k[0]=='S'?'學生訪談':'田野紀錄'} ${k}</b>`:`<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`}${esc(t)}</li>`).join('')}</ul>${s.n?`<p class="note">${esc(s.n)}</p>`:''}`,true);
- setHash(id);marks();if(fly&&s.acc>=0&&flyTo)flyTo(s.x,s.y,s.h*.45,s.k=='road'?190:230)}
+ setHash(id);marks();const v=$('veil');v.classList.remove('hit');void v.offsetWidth;v.classList.add('hit');if(window.bell)bell();if(fly&&s.acc>=0&&flyTo)flyTo(s.x,s.y,s.h*.45,s.k=='road'?190:230)}
 function step(d){const r=ST.filter(s=>!kind||s.k==kind);let i=r.indexOf(cur);story(r[(i+d+r.length)%r.length].id)}
 const bars=(a,m)=>a.map(([n,v])=>`<div class="hb"><span>${n}</span><u style="width:${v/m*100}%"></u><b>${v} 組</b></div>`).join('');
 function findings(){view='find';cur=null;open('小組田野訪談',`<h2>同一個故事，<br>每個人說的都不一樣</h2><p class="lead">我們在校園裡訪問了 8 組中正學生。5 組講到同一件事：男宿和女宿曾經對調。</p>
@@ -30,12 +30,12 @@ function findings(){view='find';cur=null;open('小組田野訪談',`<h2>同一�
 <h3>「女宿換男宿」的五種說法</h3><ul class="ver"><li><b>S01</b>E 棟原本是女宿，後來改成男宿。</li><li><b>S02</b>E 棟換成男宿，是為了「壓陰氣」。</li><li><b>S03</b>要用男生的陽氣鎮住陰氣，「道家就是這個樣子」。</li><li><b>S04</b>忘記是 E 棟還是 B 棟，只記得以前是女宿。</li><li><b>S07</b>整個男女宿位置互換，衣櫃也全部加了隔板。</li></ul>
 <h3>從哪裡聽來</h3>${bars([['Dcard、網路',3],['學長姐',3],['室友',2],['老師',1],['親身經驗',1]],3)}<p class="where">一組可能有好幾個來源。</p>
 <h3>為什麼會一直傳下去</h3><p>「即便這最後是假的，我們也是會一代一代傳下去。」S03 認為，嚇學弟妹本身就是樂趣。</p><p>S04 的學生沒有特別往下傳，因為新生自己上 Dcard 查就知道了。</p><p>S02 反而有點失望：來中正以前很期待，結果「鬼故事比我想像中少很多」。</p>
-<h3>關於這張地圖</h3><p>「打貓學園怪談」小組製作，是「民雄學．學民雄」的課程作業。打貓是民雄的舊稱。</p><p>受訪者一律匿名，S 是學生訪談，F 是現場紀錄。這裡收錄的是傳說，沒有查證真假，也不追究當事人是誰。</p><p>建築、道路和水域來自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:var(--red)">© OpenStreetMap 貢獻者</a>（ODbL）。沒有樓層資料的建築高度是估計值，後山地形、樹木和立體角色都是示意。</p><p class="note">有些傳說提到死亡。如果你最近很難受，可以撥安心專線 1925，24 小時都有人接聽。</p>`,false);marks()}
+<h3>關於這張地圖</h3><p>「打貓學園怪談」小組製作，是「民雄學．學民雄」的課程作業。打貓是民雄的舊稱。</p><p>受訪者一律匿名，S 是學生訪談，F 是現場紀錄。這裡收錄的是傳說，沒有查證真假，也不追究當事人是誰。</p><p>建築、道路和水域來自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 貢獻者</a>（ODbL）。沒有樓層資料的建築高度是估計值，後山地形、樹木和立體角色都是示意。</p><p class="note">有些傳說提到死亡。如果你最近很難受，可以撥安心專線 1925，24 小時都有人接聽。</p>`,false);marks()}
 function building(i,fly){const b=D.B[i];view='b';cur=null;const near=ON.filter(s=>inside(s.x,s.y,P(b[3]))||edge(s.x,s.y,P(b[3]))<14);
  open('校園建築',`<h2>${esc(b[0]||'未命名建築')}</h2><p>${b[1]?`地上 ${b[1]} 層`:'OpenStreetMap 沒有樓層資料，圖上高度是估計值'}</p>${near.length?'<h3>這裡的怪談</h3>'+near.map(s=>`<button class="row" data-s="${s.id}"><i>${KIND[s.k][0]}</i><span><b>${esc(s.t)}</b></span></button>`).join(''):'<p>目前沒有收錄這裡的怪談。</p>'}`,false);
  if(fly&&flyTo){const c=cen(P(b[3]));flyTo(c[0],c[1],12,230)}marks()}
 $('chips').innerHTML=[['','全部'],...Object.entries(KIND).map(([k,v])=>[k,v[1]])].map(([k,n])=>`<button data-k="${k}" aria-pressed="${!k}">${n}</button>`).join('');
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;for(const x of $('chips').children)x.setAttribute('aria-pressed',x==b);marks();if(view=='list')list()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;if(cur){close();if(innerWidth>=820)view='list'}if(goHome)goHome();for(const x of $('chips').children)x.setAttribute('aria-pressed',x==b);marks();if(view=='list')list()};
 body.onclick=e=>{const r=e.target.closest('.row');if(r)r.dataset.s?story(r.dataset.s):building(+r.dataset.b,true)};
 $('find').oninput=()=>{marks();if(innerWidth>=820)list()};
 $('find').onkeydown=e=>{if(e.key=='Enter'){e.target.blur();list()}};
@@ -44,7 +44,7 @@ $('sX').onclick=close;$('sPrev').onclick=()=>step(-1);$('sNext').onclick=()=>ste
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='Escape')close();if(cur&&e.key=='ArrowRight')step(1);if(cur&&e.key=='ArrowLeft')step(-1)});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&(!cur||cur.id!=h))story(h)});
 const cen=q=>{let a=0,x=0,y=0;for(let i=0,j=q.length-1;i<q.length;j=i++){const f=q[j][0]*q[i][1]-q[i][0]*q[j][1];a+=f;x+=(q[j][0]+q[i][0])*f;y+=(q[j][1]+q[i][1])*f}return[x/(3*a),y/(3*a)]};
-let dirty=true,flyTo=null,marks=()=>{};
+let goHome=null,dirty=true,flyTo=null,marks=()=>{};
 
 // ---------- 3D ----------
 try{
@@ -95,7 +95,7 @@ ord=60;
 // 建築
 const cell=document.createElement('canvas'),lit=document.createElement('canvas');
 for(const c of[cell,lit]){c.width=c.height=512;const x=c.getContext('2d'),L=c==lit;x.fillStyle=L?'#000':'#fff';x.fillRect(0,0,512,512);sd=11;
- for(let i=0;i<8;i++)for(let j=0;j<8;j++){const on=rnd()<.2,w=rnd();x.fillStyle=L?(on?(w<.75?'#ffb95c':'#ffe0a6'):'#000'):'#68706a';x.fillRect(i*64+12,j*64+16,40,30);if(!L){x.fillStyle='#d6d0bc';x.fillRect(i*64+30,j*64+16,4,30);x.fillRect(i*64,j*64+58,64,6)}}}
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){const on=rnd()<.085,w=rnd();x.fillStyle=L?(on?(w<.35?'#8e1c10':w<.8?'#b9772c':'#8fa58a'):'#000'):'#68706a';x.fillRect(i*64+12,j*64+16,40,30);if(!L){x.fillStyle='#d6d0bc';x.fillRect(i*64+30,j*64+16,4,30);x.fillRect(i*64,j*64+58,64,6)}}}
 const tex=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
 const wp=[],wu=[],wc=[],rp=[],rc=[],ri=[],own=[],rown=[],lp=[],tops=[];
 const pal={u:[[.93,.86,.7],[.9,.8,.64],[.88,.84,.74]],d:[[.86,.66,.5],[.84,.69,.55]],c:[[.75,.75,.68]],h:[[.5,.52,.48],[.46,.49,.47]]};
@@ -135,7 +135,7 @@ function figure(c,x,z,s){const g=new THREE.Group(),b=lam(c,{emissive:c,emissiveI
  add(new THREE.SphereGeometry(.85,14,10),skin,0,7.5,.12,g);add(new THREE.SphereGeometry(1,14,10,0,6.3,0,1.75),hair,0,7.6,-.12,g);const back=add(new THREE.CylinderGeometry(.85,1.05,3.6,10),hair,0,6,-.55,g);back.scale.z=.45;
  g.position.set(x,H(x,z),z);g.scale.setScalar(s);S.add(g);return g}
 const lake=P(D.A.find(a=>a[1]=='寧靜湖')[2]);
-const lady=figure(0xf4f4ee,-95,470,2);const ladyG=glow(0xbfe3ea,26,0,5,0,lady);ladyG.scale.set(13,13,1);
+const lady=figure(0xf4f4ee,-95,470,2);const ladyG=glow(0x7fa9a8,26,0,5,0,lady);ladyG.scale.set(12,12,1);for(const k of[-1,1]){const e=add(new THREE.SphereGeometry(.17,8,6),new THREE.MeshBasicMaterial({color:0x050303}),k*.3,7.55,.86,lady);e.scale.y=1.5}for(const[x,w]of[[-.62,.34],[.6,.4],[-.12,.16]])add(new THREE.BoxGeometry(w,2.6,.12),lam(0x0b0808),x,6.9,.9,lady);
 const ls=ST.find(s=>s.id=='lady');{let best=0;for(let x=-200;x<60;x+=5)for(let y=390;y<560;y+=5)if(inside(x,y,lake)){const e=edge(x,y,lake);if(e>best){best=e;ls.x=x;ls.y=y;ls.r=e}}}
 const redL=figure(0xb3201a,330,-250,1.6);redL.position.y=H(330,-250)+9;
 {const b=add(new THREE.CylinderGeometry(.5,.8,16,7),lam(0x5a4632),333,H(333,-250)+6,-251);b.castShadow=false;const r=add(new THREE.CylinderGeometry(.3,.5,11,6),b.material,330,H(330,-250)+9,-250.5);r.rotation.z=1.4;add(new THREE.IcosahedronGeometry(5.5,1),lam(0x3f6a3c),336,H(333,-250)+17,-252)}
@@ -156,9 +156,9 @@ const head=pine(610,-600,3.4);for(const s of[-1,1]){add(new THREE.SphereGeometry
 const behind=figure(0x2b3a45,715,175,1.5);behind.children.forEach(c=>{c.material=c.material.clone();c.material.transparent=true;c.material.opacity=.55});
 // 路燈光點：沿主要道路
 const lamps=[];{const pos=[];for(const l of D.L)if('rpR'.includes(l[0])){const q=P(l[3]);for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=14;d<L;d+=42){const X=a[0]+(b[0]-a[0])*d/L-(b[1]-a[1])/L*6,Y=a[1]+(b[1]-a[1])*d/L+(b[0]-a[0])/L*6;pos.push(X,7,Y)}}}
- const p=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pos,3)),new THREE.PointsMaterial({map:gt,color:0xffc270,size:19,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));p.renderOrder=ord+7;S.add(p);lamps.push(p)}
+ const p=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pos,3)),new THREE.PointsMaterial({map:gt,color:0x9db07a,size:17,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));p.renderOrder=ord+7;S.add(p);lamps.push(p)}
 // 標記的立柱
-for(const s of ON){const y=H(s.x,s.y);s.gy=y;const g=new THREE.BufferGeometry().setFromPoints([new V(s.x,y,s.y),new V(s.x,y+s.h,s.y)]),l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffb35c,transparent:true,opacity:.75}));l.renderOrder=ord+5;S.add(l);s.ln=l}
+for(const s of ON){const y=H(s.x,s.y);s.gy=y;const g=new THREE.BufferGeometry().setFromPoints([new V(s.x,y,s.y),new V(s.x,y+s.h,s.y)]),l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x9c2a1c,transparent:true,opacity:.7}));l.renderOrder=ord+5;S.add(l);s.ln=l}
 // ---------- 標籤 ----------
 const T=$('tags'),labels=[];
 const short=n=>n.replace('大學部宿舍','').replace('地球與環境科學系 ','').replace('中正大學','').replace('圖書資訊大樓','圖書館');
@@ -180,18 +180,31 @@ let anim=null;
 function go(tx,ty,tz,px,py,pz){const a={t0:performance.now(),f:O.target.clone(),g:new V(tx,ty,tz),p:cam.position.clone(),q:new V(px,py,pz),d:calm?1:1300};anim=a;dirty=true}
 const pad=()=>{const op=document.body.classList.contains('open'),wide=innerWidth>=820;cam.setViewOffset(W,HH,op&&wide?-190:0,op&&!wide?HH*.2:0,W,HH);dirty=true};
 flyTo=(x,z,y,dist)=>{pad();const a=O.getAzimuthalAngle(),pol=top?.05:1.02,g=H(x,z)+y;if(W/HH<.8)dist*=1.25;go(x,g,z,x+Math.sin(a)*Math.sin(pol)*dist,g+Math.cos(pol)*dist,z+Math.cos(a)*Math.sin(pol)*dist)};
-let top=false;
+let top=false;goHome=()=>home();
 function home(){pad();const k=Math.max(1,1.15/(W/HH))**.75;const d=W/HH<.8?1800:1230*k,a=-.32,p=top?.05:.86;const tx=W/HH<.8?-130:-30,tz=W/HH<.8?110:80;go(tx,0,tz,tx+Math.sin(a)*Math.sin(p)*d,Math.cos(p)*d,tz+Math.cos(a)*Math.sin(p)*d)}
 function orbit(da,k=1,pol){const o=cam.position.clone().sub(O.target),s=new THREE.Spherical().setFromVector3(o);s.theta+=da;s.radius=Math.max(O.minDistance,Math.min(O.maxDistance,s.radius*k));if(pol!=null)s.phi=pol;o.setFromSpherical(s).add(O.target);go(O.target.x,O.target.y,O.target.z,o.x,o.y,o.z);anim.arc=[da,s.radius,s.phi];anim.d=calm?1:450}
 $('cL').onclick=()=>orbit(-.6);$('cR').onclick=()=>orbit(.6);$('cIn').onclick=()=>orbit(0,.66);$('cOut').onclick=()=>orbit(0,1.5);$('cHome').onclick=home;
 $('cTop').onclick=()=>{top=!top;$('cTop').textContent=top?'立體':'俯視';orbit(0,1,top?.03:.95)};
 O.addEventListener('start',()=>{anim=null});O.addEventListener('change',()=>{dirty=true});
 const sky=new THREE.Color();
+const fogs=[],wisps=[];{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');sd=23;for(let i=0;i<26;i++){const a=34+rnd()*60,b=50+rnd()*28,q=14+rnd()*26,g=x.createRadialGradient(a,b,0,a,b,q);g.addColorStop(0,'#ffffff30');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,128,128)}const t=new THREE.CanvasTexture(c);
+ const sp=[[-100,440],[-30,480],[-180,400],[-260,350],[-420,330],[-520,380],[-560,300],[330,-250],[250,-330],[440,-210],[510,-280],[150,-100],[0,120],[-200,60],[200,150],[560,220],[720,180],[610,-590],[-150,-650],[-350,440]];
+ for(const[X,Z]of sp){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,color:0x93a5a0,transparent:true,opacity:.3,depthWrite:false,fog:false}));const w=150+rnd()*150;m.scale.set(w,w*.42,1);m.renderOrder=ord+6;S.add(m);fogs.push({m,X,Z,y:H(X,Z)+13,p:rnd()*9,w})}
+ for(const[X,Z,R]of[[-90,450,70],[-230,360,40],[330,-250,90],[450,-230,80],[610,-600,60],[-150,-660,50],[-480,360,60]])for(let i=0;i<4;i++)wisps.push({m:glow(i%3?0x55c9a0:0x6aa6e0,9+rnd()*7,0,0,0),X,Z,R:R*(.4+rnd()*.7),p:rnd()*6.3,v:.1+rnd()*.16})}
 function light(){document.body.classList.toggle('day',!night);$('cDay').textContent=night?'白天':'夜晚';
- sky.set(night?0x14201d:0xcfdcc6);S.background=sky;S.fog.color.copy(sky);S.fog.density=night?.00022:.00014;
- hemi.color.set(night?0x86a9a6:0xf4f8ff);hemi.groundColor.set(night?0x2a3028:0xa39a78);hemi.intensity=night?.3:.72;sun.color.set(night?0xc4dbe0:0xfff0d0);sun.intensity=night?.34:.72;
- wallM.emissiveIntensity=night?1:0;lamps[0].visible=mist.visible=night;rim.material.opacity=night?.32:.5;rim.material.color.set(night?0xfff3cf:0x6b5a41);R.shadowMap.needsUpdate=true;dirty=true}
+ sky.set(night?0x0a1110:0x9aa19a);S.background=sky;S.fog.color.copy(sky);
+ hemi.color.set(night?0x7f9c9c:0xd4dcdc);hemi.groundColor.set(night?0x241c1a:0x77736a);hemi.intensity=night?.2:.5;sun.color.set(night?0xa9c6cc:0xdfe2da);sun.intensity=night?.2:.42;
+ wallM.emissiveIntensity=night?1:0;lamps[0].visible=mist.visible=night;rim.material.opacity=night?.2:.4;rim.material.color.set(night?0xb8c4b4:0x4d4a42);for(const f of fogs)f.m.material.opacity=f.o=night?.3:.42;for(const w of wisps)w.m.visible=night;R.shadowMap.needsUpdate=true;dirty=true}
 $('cDay').onclick=()=>{night=!night;light()};
+// 環境音：風聲、低鳴、遠處鐘聲（全部即時合成，預設關閉）
+let au=null;$('cSnd').onclick=()=>{const b=$('cSnd');if(!au){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A(),g=c.createGain();g.gain.value=0;g.connect(c.destination);
+  const nb=c.createBuffer(1,c.sampleRate*6,c.sampleRate),d=nb.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2}for(let i=0;i<4000;i++){const k=i/4000;d[d.length-4000+i]=d[d.length-4000+i]*(1-k)+d[i]*k}
+  const n=c.createBufferSource();n.buffer=nb;n.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=2.2;const w=c.createGain();w.gain.value=.8;n.connect(f).connect(w).connect(g);n.start();
+  const lf=(fr,am,t)=>{const o=c.createOscillator(),a=c.createGain();o.frequency.value=fr;a.gain.value=am;o.connect(a).connect(t);o.start()};lf(.07,210,f.frequency);lf(.11,.4,w.gain);
+  for(const[h,v]of[[46,.16],[48.7,.13],[69,.04]]){const o=c.createOscillator(),a=c.createGain();o.type='triangle';o.frequency.value=h;a.gain.value=v;o.connect(a).connect(g);o.start()}
+  au={c,g,on:false};window.bell=()=>{if(!au.on)return;const t=c.currentTime+.1;for(const[h,v,e]of[[196,.14,5],[466,.06,3.4],[587,.04,2.2]]){const o=c.createOscillator(),a=c.createGain();o.frequency.value=h;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+e);o.connect(a).connect(g);o.start(t);o.stop(t+e)}}}
+ au.on=!au.on;au.c.resume();au.g.gain.setTargetAtTime(au.on?.5:0,au.c.currentTime,.6);b.setAttribute('aria-pressed',au.on);b.textContent=au.on?'靜音':'聲音';if(au.on)setTimeout(bell,900)};
+document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.c.suspend():au.on&&au.c.resume()});
 // 點建築
 let dn=null;$('gl').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,performance.now()]});
 $('gl').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6||performance.now()-dn[2]>500)return;const rc=new THREE.Raycaster();cam.updateMatrixWorld();rc.setFromCamera(new THREE.Vector2(e.clientX/W*2-1,1-e.clientY/HH*2),cam);const h=rc.intersectObjects([walls,roofs])[0];if(h)building((h.object==walls?own:rown)[h.faceIndex]);else if(view&&innerWidth<820)close()});
@@ -203,7 +216,11 @@ function frame(t,once){if(!once)requestAnimationFrame(frame);if(document.hidden)
   else{O.target.lerpVectors(anim.f,anim.g,e);cam.position.lerpVectors(anim.p,anim.q,e)}
   if(k==1)anim=null;dirty=true}
  O.target.x=Math.max(-950,Math.min(950,O.target.x));O.target.z=Math.max(-800,Math.min(720,O.target.z));O.update();
- const u=calm?0:t/1000,r=Math.max(6,ls.r*.55);lady.position.set(ls.x+Math.cos(u*.22)*r,.5+Math.sin(u*1.1)*.8,ls.y+Math.sin(u*.22)*r);lady.rotation.y=-u*.22;
+ const u=calm?0:t/1000,r=Math.max(6,ls.r*.55);lady.position.set(ls.x+Math.cos(u*.22)*r,.5+Math.sin(u*1.1)*.8,ls.y+Math.sin(u*.22)*r);{const X=cam.position.x-lady.position.x,Z=cam.position.z-lady.position.z;let w=Math.hypot(X,Z)<420?Math.atan2(X,Z):-u*.22,e=w-lady.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));lady.rotation.y+=e*(calm?1:.025);const c=u%19;lady.visible=calm||c<16.5}
+ S.fog.density=Math.min(.0017,(night?.6:.42)/cam.position.distanceTo(O.target));
+ for(const f of fogs)f.m.position.set(f.X+Math.sin(u*.05+f.p)*46,f.y,f.Z+Math.cos(u*.037+f.p)*30);
+ for(const w of wisps){const a=u*w.v+w.p;w.m.position.set(w.X+Math.cos(a)*w.R,H(w.X,w.Z)+9+Math.sin(u*.8+w.p)*4,w.Z+Math.sin(a*1.3)*w.R);w.m.material.opacity=.45+.4*Math.sin(u*.9+w.p*3)}
+ if(night){const d=calm?1:.86+.14*Math.sin(u*1.7)-(Math.sin(u*.61)>.985?.6:0);wallM.emissiveIntensity=d;lamps[0].material.opacity=.62*d}
  mist.material.opacity=.55+.3*Math.sin(u*1.3);dark.scale.setScalar(1+.14*Math.sin(u*.9));redL.children[1].rotation.z=-.28+ -1.2-.35*Math.sin(u*2);
  const da=Math.atan2(cam.position.x-610,cam.position.z+600);let df=da-head.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));head.rotation.y+=df*(calm?1:.03);
  if(dirty){cam.updateMatrixWorld();place();dirty=false}
