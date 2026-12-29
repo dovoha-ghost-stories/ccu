@@ -155,7 +155,7 @@ const mist=glow(0xeaf6ff,46,440,H(440,-215)+14,-215),dark=add(new THREE.Icosahed
 // 二一門（樹形拱門）
 {const g=new THREE.Group(),m=lam(0xcfc4ad);for(const s of[-1,1]){add(new THREE.CylinderGeometry(1,1.5,9,8),m,s*4.6,4.5,0,g);for(const[k,r]of[[1,.5],[.6,1]]){const b=add(new THREE.CylinderGeometry(.35,.7,6*k+2,6),m,s*(5.4+r),10.5,0,g);b.rotation.z=-s*r}}const t=add(new THREE.TorusGeometry(4.6,1,8,20,Math.PI),m,0,9,0,g);g.position.set(205,0,158);g.rotation.y=.55;S.add(g)}
 // 圓形拱門、乖乖、電視
-{const a=add(new THREE.TorusGeometry(5,.9,8,28),lam(0xe0cfae),-515,4.6,396);a.rotation.y=.5;const k=add(new THREE.BoxGeometry(5,7,2),lam(0x3fae52,{emissive:0x1c5a28}),552,tops[D.B.findIndex(b=>b[0]=='創新大樓')]+3.6,201);k.rotation.y=.4}
+{const k=add(new THREE.BoxGeometry(5,7,2),lam(0x3fae52,{emissive:0x1c5a28}),552,tops[D.B.findIndex(b=>b[0]=='創新大樓')]+3.6,201);k.rotation.y=.4}
 // 鳳梨田與回頭的那一顆
 const pine=(x,z,s)=>{const g=new THREE.Group(),b=add(new THREE.SphereGeometry(1,10,8),lam(0xc98a2e),0,1.6,0,g);b.scale.set(1,1.4,1);for(let i=0;i<9;i++){const l=add(new THREE.ConeGeometry(.22,1.9,4),lam(0x4f8a45),Math.cos(i*.7)*.4,3.6,Math.sin(i*.7)*.4,g);l.rotation.set(Math.sin(i*.7)*.5,0,-Math.cos(i*.7)*.5)}g.position.set(x,0,z);g.scale.setScalar(s);S.add(g);return g};
 for(let i=0;i<7;i++)for(let j=0;j<5;j++)if(i!=3||j!=2)pines.push(pine(580+i*10,-620+j*10,1.5));
