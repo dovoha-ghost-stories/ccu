@@ -1,5 +1,5 @@
 // 宿舍夜巡：室內第一人稱、可開關的燈、電梯、樓梯、紀錄。由 horror.js 呼叫 DORM(環境)
-// 皮鞋聲：合成。木門與呼吸是真實錄音，在 sfx.js
+// 皮鞋聲：合成。木門與哭聲是真實錄音，在 sfx.js
 window.SYN=(R=Math.random)=>{const TAU=6.28318530718,rr=(a,b)=>a+(b-a)*R(),norm=(x,p=.95)=>{let m=1e-9;for(const v of x)if(Math.abs(v)>m)m=Math.abs(v);for(let i=0;i<x.length;i++)x[i]*=p/m;return x};
  const ring=(sr,len,M,nz,nd)=>{const n=sr*len|0,k=new Float32Array(n);for(const[f,q,g]of M){const w=TAU*f/sr,d=Math.PI*f/q/sr,p=rr(-.4,.4);for(let i=0;i<n;i++)k[i]+=g*Math.sin(w*i+p)*Math.exp(-d*i)}for(let i=0;i<n;i++){k[i]+=nz*(R()*2-1)*Math.exp(-i/(sr*nd));if(i<sr*.0004)k[i]*=i/(sr*.0004)}return k};
  return{heel(sr){const H=ring(sr,.12,[[132,3.2,1.1],[410,5,.4],[1080,11,.8],[1720,13,.75],[2680,13,.5],[4300,12,.25]].map(([f,q,g])=>[f*rr(.96,1.04),q,g]),.7,.002),S=ring(sr,.09,[[165,3,.5],[720,6,.5],[1350,8,.4],[2300,8,.25]].map(([f,q,g])=>[f*rr(.95,1.05),q,g]),.5,.007),g=rr(.095,.125)*sr|0,x=new Float32Array(g+S.length+H.length);H.forEach((v,i)=>x[i]+=v);S.forEach((v,i)=>x[g+i]+=v*.34);return norm(x)}}};
@@ -155,9 +155,9 @@ const REC1=(k,v,o={})=>{if(!on())return;snd();SFXP.play(au().c,k,v,{to:rev,...o}
 // 老木門：k 決定是哪一段錄音，同一扇門每次都一樣
 const wood=(k,v,o)=>REC1(k,v,o);
 const Y={step:(v=1)=>{SN(.09,rn(900,1300),1.4,.1*v);SN(.13,rn(170,230),1.3,.2*v)},sw:()=>{SN(.03,2600,3,.4);OS(190,.05,.12)},bar:()=>{SN(.06,900,3,.5);SN(.12,240,2,.4,{at:.05});},latch:()=>{SN(.03,2100,3,.28);SN(.05,700,3,.3,{at:.07})},shut:()=>{SN(.14,210,1.3,.5);SN(.03,1900,3,.25,{at:.05})},
- // 門軸：c 為真是會嘎吱作響的門，為假的門只輕輕響一小段；big 是厚重的逃生門
- swing:(c,d=2,big=0)=>{const r=big?.74:rn(.94,1.04);if(d<1.4)wood('d3',.16,{rate:r*1.06,dur:d+.25});else if(c)wood(big?'d2':'d1',big?.28:.34,{rate:r,dur:d+.45});else wood(big?'d3':'d2',.13,{rate:r*.96,dur:d*.8})},
- slam:()=>{SN(.25,130,1.2,.8);OS(62,.4,.3,{to:40})},scr:()=>wood('d3',.07,{rate:.9,dur:.9}),ding:()=>{OS(1318,1.1,.12);OS(1046,1.4,.1,{at:.22})},roll:(d=2)=>{SN(d,420,.8,.13,{a:.3,to:300});SN(d,1700,2,.03,{a:.2})},btn:()=>{SN(.02,2200,4,.3);OS(880,.07,.05)},lock:()=>{for(let i=0;i<3;i++)SN(.05,700,4,.4,{at:i*.13})},
+ // 門軸：只有一部分的門（c 為真）會嘎吱一聲，其他的門只有門鎖聲；big 是厚重的逃生門
+ swing:(c,d=2,big=0)=>{if(c)wood('d1',(big?.24:.3)*(d<1.5?.6:1),{rate:big?.8:rn(.96,1.03),dur:d<1.5?1.1:1.95})},
+ slam:()=>{SN(.25,130,1.2,.8);OS(62,.4,.3,{to:40})},scr:()=>wood('d1',.06,{rate:.86,dur:1}),ding:()=>{OS(1318,1.1,.12);OS(1046,1.4,.1,{at:.22})},roll:(d=2)=>{SN(d,420,.8,.13,{a:.3,to:300});SN(d,1700,2,.03,{a:.2})},btn:()=>{SN(.02,2200,4,.3);OS(880,.07,.05)},lock:()=>{for(let i=0;i<3;i++)SN(.05,700,4,.4,{at:i*.13})},
  // 電梯卡門：金屬刮磨＋撞擊＋馬達空轉
  grind:(d=2.2,v=1)=>{for(let i=0;i<d*9;i++){const t=i*.11+rn(-.03,.03);OS(rn(180,620),rn(.12,.3),.05*v,{type:'sawtooth',at:Math.max(0,t),to:rn(120,900)});SN(rn(.08,.22),rn(700,2600),rn(2,9),.3*v,{at:Math.max(0,t)})}OS(74,d,.2*v,{type:'square',a:.05,to:52});SN(.3,120,1,.9*v);SN(.35,150,1.4,.8*v,{at:d-.2})},
  scrape:()=>{for(let i=0;i<16;i++)SN(rn(.05,.14),rn(700,2100),rn(1.2,2.4),rn(.06,.2),{at:i*.09+rn(0,.04)});SN(1.4,240,1,.16,{a:.15})}};
@@ -181,7 +181,7 @@ function elev(dt){for(const e of EL){e.t+=dt;const ins=EV.car==e;if(e.s=='open')
   const c=S.car[i],sh=ins&&!calm?(e.s=='move'?.004*Math.sin(T*31):e.s=='jam'&&e.t<2.4?.02*Math.sin(T*47):0):0;c.visible=ins||vis&&e.d>.01;c.position.set(e.x+sh,e.dy+sh*.5,4.52);S.cd[i].forEach((g,j)=>{g.visible=c.visible;g.position.set(e.x+(j?.002+h:-.477-h)+sh,e.dy,4.52+.14)})}}
 // ---------- 樓層切換 ----------
 function setF(n){if(sess&&sess.q&&B=='E'){if(DIM.E3&&sess.q.a&&n!=3)DIM.E3.lit[15]=0;if(DIM.E7&&sess.q.b&&n!=7)DIM.E7.lit[6]=0}f=n;TX.floor(B,Math.min(f,11),{flip});glow();if(curR)closeR(true);for(let i=0;i<16;i++)tag(i,0,0,0);for(let i=50;i<54;i++)bdoor[i]=0;for(let i=0;i<10;i++)tag(20+i,0,0,0,i+1==f?0:1);cemK=null;if(B=='E'&&(f==6||f==7))cemK=f==7?MY-1:[sess.cemR,5,11,3].find(k=>!fl().open.includes(k));cemOn=false;sdReset()}
-const hng=(hx,hz,a,x,z)=>{const s=Math.sin(a),c=Math.cos(a),dx=x-hx,dz=z-hz;return[hx+c*dx+s*dz,hz-s*dx+c*dz]},crk=n=>hsh(n*3.7+B.charCodeAt(0)*5.1)<.45;
+const hng=(hx,hz,a,x,z)=>{const s=Math.sin(a),c=Math.cos(a),dx=x-hx,dz=z-hz;return[hx+c*dx+s*dz,hz-s*dx+c*dz]},crk=n=>hsh(n*3.7+B.charCodeAt(0)*5.1)<.3;
 const FD=2.18,RA=2.35,sdo={40:{o:1,t:0},41:{o:1,t:0}},sdReset=()=>{for(const g of[40,41]){const v=f==11&&g==41?0:1;sdo[g].o=v;sd[g]=v}};function fire(tg){const d=sdo[tg];if(f==11&&tg==41){Y.lock();say('推不開。');return}d.o=d.o?0:1;d.t=T;if(d.o){Y.bar();Y.swing(crk(tg+f*7),2,1)}else if(crk(tg+f*7))Y.swing(1,1.3,1)}
 let cemK=null,cemOn=false;const bdoor={},sd={40:0,41:0};
 // 寢室
@@ -212,7 +212,7 @@ function acts(){const L=[],a=(x,y,z,t,fn,r=1.5,s='',R=.11)=>L.push({x,y,z,t,fn,r
   if(f>1){const h=s>0?'LR':'LL';if(ax<G.CW&&me.z<-6.9)a(s*G.CW,1.1,s>0?-9.15:-8.92,o[h]?'關燈':'開燈',()=>tgl(h,o,1),1.4,'交誼廳'+(s>0?'右半':'左半').replace(/./,c=>flip?(c=='右'?'左':'右'):c))}}
  if(me.z>12){a(.32,1.15,12,o.bk?'關燈':'開燈',()=>tgl('bk',o,1),1.5,'後側走廊');a(.96,1.0,12,'轉門把',()=>{Y.lock();note('door')},1.5,'木門',.34)}
  if(f==1){aL(G.LX0,1.2,-25.1,'走出宿舍',()=>exit(),2,'大門',.8);if(B=='E')aL(-6.58,.9,-23.68,'翻翻登記簿',()=>{say('夾著一張舊住宿單，棟別欄寫著「女宿」。',5200);note('swap')},1.8,'櫃台',.3);if(B=='C'){aL(-10.5,1.4,-20.7,'敲敲窗口',()=>{SNk();say('簾子後面亮著小燈，沒有人出來。')},1.9,'宿管中心',.7);aL(-7.1,1.1,-20.7,'拉拉門',()=>{Y.lock();say('塑膠拉門從裡面扣住了。')},1.5,'宿管中心',.45)}aL(LXm(),1.2,-22.6,'看看鏡子',()=>{},2,'穿衣鏡',.5)}
- if(inR()){const r=curR.o,W=(d,z)=>[curR.s*(G.CO+d),G.T[curR.i]+curR.sz*z];if(fk()||home()){const Q=sess.q,w=W(5.84,-1.41);if(!Q[home()?'c':curR.k==15?'a':'b'])a(w[0],.8,w[1],'放下鹹酥雞',()=>drop(curR.k),1.9,'書桌',.34)}let q=W(2.95,-.42);a(q[0],1.1,q[1],r.main?'關燈':'開燈',()=>{tgl('main',r);o.lit[curR.k]=r.main?1:0;glow()},1.8,'寢室');q=W(.17,-.02);if(!(fk()&&f==7))a(q[0],1.15,q[1],r.bath?'關燈':'開燈',()=>tgl('bath',r),1.5,'浴廁');q=W(1.23,1.32);a(q[0],1.1,q[1],r.wo?'關上衣櫃':'打開衣櫃',()=>{r.wo=!r.wo;Y.swing(1,.9);if(r.wo){note('ward')}},1.5,'衣櫃',.24);q=W(4.1,-1.45);a(q[0],.6,q[1],'躺下來',()=>lie(),1.8,'床',.5)}
+ if(inR()){const r=curR.o,W=(d,z)=>[curR.s*(G.CO+d),G.T[curR.i]+curR.sz*z];if(fk()||home()){const Q=sess.q,w=W(5.84,-1.41);if(!Q[home()?'c':curR.k==15?'a':'b'])a(w[0],.8,w[1],'放下鹹酥雞',()=>drop(curR.k),1.9,'書桌',.34)}let q=W(2.95,-.42);a(q[0],1.1,q[1],r.main?'關燈':'開燈',()=>{tgl('main',r);o.lit[curR.k]=r.main?1:0;glow()},1.8,'寢室');q=W(.17,-.02);if(!(fk()&&f==7))a(q[0],1.15,q[1],r.bath?'關燈':'開燈',()=>tgl('bath',r),1.5,'浴廁');q=W(1.23,1.32);a(q[0],1.1,q[1],r.wo?'關上衣櫃':'打開衣櫃',()=>{r.wo=!r.wo;Y.latch();if(r.wo){note('ward')}},1.5,'衣櫃',.24);q=W(4.1,-1.45);a(q[0],.6,q[1],'躺下來',()=>lie(),1.8,'床',.5)}
  return L}
 const LXm=()=>G.LX1-.6,SNk=()=>{for(let i=0;i<3;i++){SN(.09,190,3,.55,{at:i*.3});OS(96,.12,.25,{at:i*.3})}};
 let near=null,nearL='';
@@ -273,10 +273,10 @@ function lie(){const r=curR.o;if(B=='E'&&!home()){say('這不是我的床。');r
  if(curR.op)closeR();E.show();nearL='';Y.step(.4);if(B!='E'){bed={t:T,st:0,...bedPos()};say('睡一下吧。',4200);return}
  if(!n)sess.nt={p:0,j:0,fail:0};
  const b=bed={t:T,n:1,shut:0,st:0,...bedPos()};b.y0=-b.s*Math.PI/2;b.fx=me.x;b.fz=me.z;me.yaw=b.y0;me.pit=.95;document.body.classList.add('abed');if(sess.nt.fail)say('這次，不要睜開眼睛。',3600)}
-// 夜晚：時鐘只在閉眼時前進。門不會開、燈不會亮，只有聲音：門外走廊的皮鞋聲，或耳邊有人在發抖地呼吸
+// 夜晚：時鐘只在閉眼時前進。門不會開、燈不會亮，只有聲音：門外走廊的皮鞋聲，或耳邊有女生忍著哭，越來越忍不住
 const NIGHT={a:150,b:360,d:54},foot=(n,v0,v1,g=1.18)=>{for(let i=0;i<n;i++)after(i*g+rn(-.035,.035),()=>{const u=n<2?0:i/(n-1),v=mx(v0,v1,u);if(on())PB(YN.heel(au().c.sampleRate),.46*v,{hall:.8,lp:mx(3200,6500,v),pan:mx(-.45,.35,u)})})},
- brth=(k,v,p)=>REC1(k,v,{pan:p,wet:.12});
-const NS=[[2.5,()=>foot(7,.3,1)],[12.4,p=>brth('b1',.16,p)],[16.6,p=>brth('b2',.2,p)],[21.5,p=>brth('b1',.24,p)],[23.8,p=>brth('b2',.26,p)],[27.6,()=>foot(6,.95,.25)],[35.6,p=>brth('b2',.2,-p)],[39.4,p=>brth('b1',.24,-p)],[42.6,p=>brth('b2',.3,-p)],[49,()=>foot(3,.6,.9,1.35)]];
+ weep=(k,v,p)=>REC1(k,v,{pan:p,wet:.16});
+const NS=[[2.5,()=>foot(7,.3,1)],[12.2,p=>weep('c1',.2,p)],[17,p=>weep('c3',.26,p)],[22,p=>weep('c2',.25,p)],[27.4,()=>foot(6,.95,.25)],[35.4,p=>weep('c4',.27,-p)],[41.8,p=>weep('c5',.32,-p)],[48.6,()=>foot(3,.6,.9,1.35)]];
 const clk=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`,lids=v=>{$('lids').classList.toggle('shut',!!v)},dTest=v=>{for(const k of['crouch','face','bow','rush'])S.mom.userData[k].depthTest=v};
 // 不管往哪裡看，她都在眼前
 function facing(kind,D,sc,eye,lit,dx=0){const m=S.mom,e=wc.matrixWorld.elements;wc.updateMatrixWorld();m.material=m.userData[kind];m.material.depthTest=false;m.material.opacity=1;m.material.color.setScalar(lit);m.scale.set(sc*(kind=='face'?1:.8),sc,1);const h=sc*eye;m.position.set(wc.position.x-e[8]*D-e[4]*h+e[0]*dx,wc.position.y-e[9]*D-e[5]*h+e[1]*dx,wc.position.z-e[10]*D-e[6]*h+e[2]*dx);m.visible=true}
