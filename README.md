@@ -19,6 +19,7 @@
 | `lm-*.webp`、`lm.json` | 預先算好的室內光照 |
 | `analysis.js` | 故事解析的文字與紅線設定 |
 | `index.html` | 頁面與樣式 |
+| `pv/` | 宣傳片播放頁與影片分段；播放器 hls.js 1.7.5（Apache-2.0 授權） |
 | `three.min.js`、`OrbitControls.js` | three.js r147（MIT 授權） |
 
 ## 新增一則怪談

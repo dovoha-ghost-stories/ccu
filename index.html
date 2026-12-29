@@ -40,6 +40,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 header{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--st)) 16px 0 calc(16px + var(--sl));pointer-events:none}
 header>*{pointer-events:auto}
 h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-spacing:.04em;text-shadow:0 3px 14px #a3140c,0 0 3px #000}
+#hl{display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 80px)}#pvL{display:flex;align-items:center;gap:6px;height:44px;margin:-5px 0;padding:0 10px 0 8px;color:#e0b8a0;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;text-shadow:0 1px 6px #000}#pvL svg{width:13px;height:13px;fill:#d9564a}#hl h1{white-space:nowrap}@media(max-width:389px){#hl{gap:6px}#hl h1{font-size:28px}}#pvL:hover{color:#fff}
 #find{display:block;margin-top:10px;width:min(330px,calc(100% - 60px));height:44px;border:0;border-radius:2px;padding:0 14px;background:#0c0a09e6;color:var(--bone);box-shadow:inset 0 -2px 0 var(--red)}
 #find::placeholder{color:#9a8e78}
 #chips{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none;padding:3px 0;max-width:calc(100% - 56px)}
@@ -53,7 +54,7 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 <div id="veil"></div>
 <div id="tags"></div>
 <header>
- <h1>中正怪談地圖</h1>
+ <div id="hl"><h1>中正怪談地圖</h1><a id="pvL" href="https://dovoha-ghost-stories.github.io/ccu/pv/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg>宣傳片</a></div>
  <input id="find" type="search" placeholder="搜尋地點、情節或建築" aria-label="搜尋地點、情節或建築" autocomplete="off">
  <div id="chips" role="group" aria-label="依類型篩選"></div>
 </header>
@@ -170,10 +171,10 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 <div class="gb"><button id="gWalk">從正門走進去</button><button id="gScare" aria-pressed="false">突然驚嚇：關</button><button id="gX">返回</button></div><h3 class="gh">宿舍室內</h3><div id="gDorm"></div><h3 class="gh">校園怪談</h3><div id="gN"></div><div id="gList"></div></div></section>
 <div id="boot">別回頭⋯⋯</div>
 <script src="three.min.js"></script><script src="OrbitControls.js"></script>
-<script src="campus.js?v=28"></script><script src="stories.js?v=28"></script>
-<script src="analysis.js?v=28"></script>
-<script src="sfx.js?v=28"></script><script>window.DORMV=28</script><script src="dorm.js?v=28"></script><script src="dormtex.js?v=28"></script><script src="dormrun.js?v=28"></script>
-<script src="dormext.js?v=28"></script><script src="horror.js?v=28"></script>
-<script src="bgm.js?v=28"></script><script src="app.js?v=28"></script>
+<script src="campus.js?v=29"></script><script src="stories.js?v=29"></script>
+<script src="analysis.js?v=29"></script>
+<script src="sfx.js?v=29"></script><script>window.DORMV=29</script><script src="dorm.js?v=29"></script><script src="dormtex.js?v=29"></script><script src="dormrun.js?v=29"></script>
+<script src="dormext.js?v=29"></script><script src="horror.js?v=29"></script>
+<script src="bgm.js?v=29"></script><script src="app.js?v=29"></script>
 </body>
 </html>

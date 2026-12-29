@@ -2,7 +2,7 @@
 const GEO=(()=>{
 const FH=3.24,CW=4.7,CO=6.2,H=2.95,T=[0,1,2,3,4,5,6,7].map(k=>-14+k*4); // T[k]：從交誼廳端數來第 k 間寢室中心
 // 材質貼圖涵蓋的公尺數
-const SZ={flo:1.32,floL:1.2,redt:.66,wall:3,ceil:3,ceilp:1.2,gran:1,granr:.6,steel:1.2,steelh:1.2,otile:1.04,stone:1,conc:2.4,doorw:1,wood:1,frame:1,alum:1,mesh:.36,bw:.8,bf:.8,lob:2.4,vfl:.8,pave:1.6,ter:2,tered:1,cem:1.4,cloth:.6,cur:.9,black:1,white:1,plas:1,brown:1,rail:1,lam:1,check:.5,red:1,ivory:1,bump:1,porc:1,blue:1,rfl:1.32,wallp:3,wallc:3,wallr:3,peel:3,cemw:3,cemc:3,ceilr:3,slat:1.05,steelv:2.32,bpv:1.04,stoneb:1,granW:1,lgran:1,soil:1.4,card:.7,dwood:.8,swood:.6,ward:1,rattan:.4,lamd:1,acy:.33};
+const SZ={flo:1.32,floL:1.2,redt:.66,wall:3,ceil:3,ceilp:1.2,gran:1,granr:.6,steel:1.2,steelh:1.2,otile:1.04,stone:1,conc:2.4,doorw:1,wood:1,frame:1,alum:1,mesh:.36,bw:.8,bf:.8,lob:2.4,vfl:.8,pave:1.6,ter:2,tered:1,cem:1.4,cloth:.6,cur:.9,black:1,white:1,plas:1,brown:1,rail:1,lam:1,check:.5,red:1,ivory:1,bump:1,porc:1,blue:1,rfl:1.32,wallp:3,wallc:3,wallr:3,peel:3,cemw:3,cemc:3,ceilr:3,slat:1.05,steelv:2.32,bpv:1.04,stoneb:1,granW:1,lgran:1,soil:1.4,card:.7,dwood:.8,swood:.6,ward:1,rattan:.4,lamd:1,acy:.33,oldt:1.5};
 const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
 function Mod(name){const Q=[],L=[],S=[],m={name,Q,L,S,
  q(mat,o,u,v,p={}){Q.push({m:mat,o,u,v,...p})},
@@ -56,13 +56,19 @@ function stairLevel(m,y,o){const{z0,z1,z2,z3,x0,xm,x1,n}=ST,r=FH/2/n,t=(z2-z1)/(
   m.box('wall',xm-.06,y,z1-.1,xm+.06,y+hw+.3,z1);m.box('wall',xm-.06,yh-.2,z2,xm+.06,yh+hw+.06,z2+.1);
   const rl=.98,a=[xm,y0+rl,z1-.05],b=[xm,yh+rl,z2+.04],c=[xm,y+FH+rl-r*.4,z1-.05];m.cyl('rail',a,b,.025,6);m.cyl('rail',b,c,.025,6);for(const k of[0,.5,1]){const p=add(a,[b[0]-a[0],b[1]-a[1],b[2]-a[2]],k),q=add(b,[0,c[1]-b[1],c[2]-b[2]],k);if(k<1)m.cyl('rail',[p[0],p[1]-.4,p[2]],p,.016,5);m.cyl('rail',[q[0],q[1]-.4,q[2]],q,.016,5)}
   // 平台壁燈
-  m.box('ivory',xm-.09,yh+2.05,z3-.07,xm+.09,yh+2.2,z3,{skip:'s'});m.cyl('tube',[xm,yh+2.05,z3-.1],[xm,yh+1.94,z3-.1],.034,8,{em:0,cap:1});m.bulb(0,[xm,yh+1.9,z3-.16],1.9);if(o.lv==1){for(let i=q0;i<m.Q.length;i++)m.Q[i].dk=64;const p={dk:66,no:1};m.ce('ceil',x0,z1,x1,z3,y+FH-.2,p);m.box('wall',x0,y,z1-.06,xm,y+1,z1+.06,p)}}
+  m.box('ivory',xm-.09,yh+2.05,z3-.07,xm+.09,yh+2.2,z3,{skip:'s'});m.cyl('tube',[xm,yh+2.05,z3-.1],[xm,yh+1.94,z3-.1],.034,8,{em:0,cap:1});m.bulb(o.lv<0?1:0,[xm,yh+1.9,z3-.16],1.9);if(o.lv==1){for(let i=q0;i<m.Q.length;i++)m.Q[i].dk=64;const p={dk:66,no:1};m.ce('ceil',x0,z1,x1,z3,y+FH-.2,p);m.box('wall',x0,y,z1-.06,xm,y+1,z1+.06,p)}}
  else{m.ce('ceil',x0,z1,x1,z3,y+2.9);m.box('wall',x0,y,z1-.06,xm,y+1,z1+.06);if(o.main)m.seg(x0,z1,xm,z1)}
  // 樓層牌、開關、門框（門扇為動態）
  m.dec('fplate',3.35,y+2.42,z0,.34,.2,'s',{cell:o.lv+1});m.dec('switch',x1,y+1.12,z0+.32,.12,.07,'w');
  fr(m,2.76,z0,3.86,y,2.12)}
 function fr(m,x0,z,x1,y,h,mt='frame'){for(const[a,b]of[[x0-.07,x0],[x1,x1+.07]])m.box(mt,a,y,z-.06,b,y+h+.07,z+.06);m.box(mt,x0,y+h,z-.06,x1,y+h+.07,z+.06)}
-function STAIR(){const m=Mod('stair');stairLevel(m,-FH,{lv:-1});stairLevel(m,0,{lv:0,main:1});stairLevel(m,FH,{lv:1});
+// 一樓沒有往下的樓梯：樓梯底下只是一塊鋪舊方磚的平地，散著紙箱和紙屑。動態群組 68＝往下那一層（二樓以上才看得到），70＝平地（只有一樓）
+function flat(m){const{z1,z2,z3,x0,xm,x1}=ST,n=m.Q.length;m.fl('oldt',x0,z1,x1,z3,0);
+ const[a,b,c,d]=BOX1;m.box('card',a,0,b,c,.24,d,{skip:'u'});m.fl('dark',a+.012,b+.012,c-.012,d-.012,.03);m.w('card',c-.01,b+.012,a+.01,b+.012,.03,.24);m.w('card',a+.01,d-.012,c-.01,d-.012,.03,.24);m.w('card',a+.012,b+.01,a+.012,d-.01,.03,.24);m.w('card',c-.012,d-.01,c-.012,b+.01,.03,.24);m.q('card',[a,.24,b],[c-a,0,0],[0,.07,-.13]);m.q('card',[c,.24,b],[0,0,d-b],[.14,-.05,0]);
+ for(const[x,z,w,r,k]of[[3.8,7.02,.2,.4,0],[4.22,7.3,.13,1.9,1],[3.7,7.62,.24,2.6,2],[4.42,7.72,.1,.9,1],[4.05,6.95,.1,2.2,1],[3.72,8.3,.18,.2,0],[4.5,8.32,.2,1.2,3],[3.95,8.62,.14,2.9,1],[4.55,6.98,.16,.7,3],[3.15,8.45,.2,1.4,0],[2.8,8.75,.15,2.4,3]]){const s=Math.sin(r),q=Math.cos(r);m.q('litter',[x-(q+s)*w/2,.007+k*.001,z-(s-q)*w/2],[q*w,0,s*w],[s*w,0,-q*w],{cell:k})}
+ for(let i=n;i<m.Q.length;i++){m.Q[i].dk=70;m.Q[i].no=1}}
+const BOX1=[4.12,7.78,4.44,8.06];
+function STAIR(){const m=Mod('stair');stairLevel(m,-FH,{lv:-1});for(const q of m.Q)q.dk=68;flat(m);stairLevel(m,0,{lv:0,main:1});stairLevel(m,FH,{lv:1});
  for(const d of[-FH,0,FH]){const p={dk:d>0?60:d<0?62:40};m.w('steeld',3.86,ST.z0+.02,2.76,ST.z0+.02,d,d+2.12,{fit:1,...p});m.w('steeld',2.76,ST.z0+.062,3.86,ST.z0+.062,d,d+2.12,{fit:1,...p});m.w('frame',2.76,ST.z0+.02,2.76,ST.z0+.062,d,d+2.12,p);m.box('rail',2.86,d+.98,ST.z0+.09,3.72,d+1.05,ST.z0+.15,p)}
  // 電箱（只有 01–08 側，執行時另一側隱藏 tag 90）
  for(const y of[-FH,0,FH]){const x=ST.x1;m.box('ecab',x-.16,y+.32,5.75,x,y+1.95,6.6,{skip:'e',dk:90});for(let i=0;i<3;i++)for(let j=0;j<3;j++)m.box('black',x-.17,y+1.12+i*.25,5.84+j*.13,x-.155,y+1.22+i*.25,5.87+j*.13,{skip:'e',dk:90});m.box('black',x-.17,y+1.0,5.76,x-.158,y+1.02,6.59,{skip:'e',dk:90});for(const h of[.75,1.45])m.box('rail',x-.2,y+h,5.8,x-.16,y+h+.07,5.85,{dk:90})}
@@ -359,7 +365,7 @@ function TOP(){const m=Mod('top'),x0=2.1,x1=5.0,z0=2.35,z1=5.2,h=2.5;m.fl('cem',
 const DOOR=(w,h,mt,k)=>{const m=Mod('door');if(mt=='steeld'){m.box('steeld',-w/2,0,-.02,w/2,h,.02,{fit:1})}else m.box(mt,0,0,-.02,w,h,.02,{});return m};
 
 // 光照貼圖排版（離線與瀏覽器結果必須一致）
-const LMC={stair:[10,256,1],std:[9,512,16],one:[8,768,16],shaft:[3.2,512,3],room:[13,384,5],car:[16,192,1],top:[14,192,2],ten:[13,320,4]};
+const LMC={stair:[10,256,2],std:[9,512,16],one:[8,768,16],shaft:[3.2,512,3],room:[13,384,5],car:[16,192,1],top:[14,192,2],ten:[13,320,4]};
 function pack(m,n){const[d,W,G]=LMC[n],a=[];m.Q.forEach((q,i)=>{if(q.nl||q.em!=null)return;const f=l=>Math.max(2,Math.min(230,Math.round(l*d)+1)),w=f(Math.hypot(...q.u)),h=f(Math.hypot(...q.v));a.push([i,w,h])});a.sort((p,q)=>q[2]-p[2]||q[1]-p[1]||p[0]-q[0]);let x=0,y=0,rh=0,u=0;for(const[i,w,h]of a){if(x+w+1>W){x=0;y+=rh;rh=0}m.Q[i].r=[x,y,w,h];x+=w+1;rh=Math.max(rh,h+1);u+=w*h}const H=Math.ceil((y+rh)/4)*4;return{W,H,G,dens:d,use:u/W/H}}
-return{LB,LBI,turn,GZ0,GZ1,ONE1:[4,5,6,7,8,9,10,11],pack,LMC,STD,ONE,SHAFT,ROOM,CAR,TOP,TEN,RM,AT,LX0,LX1,LZ0,LZ1,RD,win,FH,CW,CO,H,T,SZ,ST,add,Mod,panel,bare,fr,STAIR}})();
+return{LB,LBI,turn,GZ0,GZ1,ONE1:[4,5,6,7,8,9,10,11],pack,LMC,STD,ONE,SHAFT,ROOM,CAR,TOP,TEN,RM,AT,LX0,LX1,LZ0,LZ1,RD,win,FH,CW,CO,H,T,SZ,ST,BOX1,add,Mod,panel,bare,fr,STAIR}})();
 if(typeof module!='undefined')module.exports=GEO;
