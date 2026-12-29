@@ -136,7 +136,7 @@ function porch(dt,t){const S1=EXT.side;if(!S1)return[1,1];const[a,z]=S1.loc(me.x
  if(A.g){const e=v-A.g;sp=0;once(5,()=>{});if(calm){U.fa.value=Math.max(U.fa.value,1-Math.abs(e-.8)/.8);if(e>.8){HR.visible=false;lamp=1}if(e>1.6){fin();return[1,1]}}
   else{const st=Math.floor(e*9);if(st!=A.st){A.st=st;U.sd.value=1+Math.random()*90;nz(.07,rn(1800,5200),1.1,.2)}
    // 卡住：畫面停格；中間有一瞬間，她站在那裡
-   const on1=[1,0,1,1,1,0,1,1,1,1,1,1,1][st]||0;if(!A.s1){A.s1=1;nz(1.5,3400,.4,.17,{type:'highpass',a:.02});tone(118,1.45,.1,{type:'sawtooth',a:.01});tone(61,1.45,.12,{type:'square',a:.01})}
+   const on1=[1,0,1,0,0,0,0,1,1,1,1,1,1][st]||0;if(!A.s1){A.s1=1;nz(1.5,3400,.4,.17,{type:'highpass',a:.02});tone(118,1.45,.1,{type:'sawtooth',a:.01});tone(61,1.45,.12,{type:'square',a:.01})}
    U.tv.value=on1*(e<.5?.55:e<1?.8:1);held=on1&&(st%3!=2);if(e>.2&&!A.w){A.w=sp0('back',1.72,P);A.w.material.color.setScalar(1.25)}if(A.w)A.w.material.opacity=e>.26&&e<1.04?1:0;if(e>1.1){HR.visible=false;if(!A.f){A.f=1;A.w&&(A.w.material.opacity=0);if(scare)X.hit()}}
    exk=e>1.1&&e<1.2?2.6:e>=1.2?.02:1;tk=.8;if(e>1.44){fin();return[1,1]}}}
  EXT.dim=lamp;return[sp,tk]
