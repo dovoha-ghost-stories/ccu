@@ -11,7 +11,7 @@ let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 
 // ---------- 介面 ----------
 const sheet=$('sheet'),body=$('body');
-const isV=s=>/^[SF]\d/.test(s);
+const isV=s=>/^[SFA]\d/.test(s);
 function open(title,html,nav){document.body.classList.toggle('wide',view=='why');if(view!='why'&&thread)setThread(null);$('shT').textContent=title;body.innerHTML=html;body.scrollTop=0;sheet.hidden=false;document.body.classList.add('open');$('sPrev').hidden=$('sNext').hidden=!nav;dirty=true}
 function close(){if(thread)setThread(null);sheet.hidden=true;document.body.classList.remove('wide');document.body.classList.remove('open');cur=null;view='';setHash('');dirty=true;marks()}
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
@@ -21,7 +21,7 @@ function list(){view='list';cur=null;const r=ST.filter(hit),q=$('find').value.tr
  open(`${r.length} 則怪談，已看 ${ST.filter(s=>seen.has(s.id)).length} 則`,r.map(s=>`<button class="row${seen.has(s.id)?' seen':''}" data-s="${s.id}"><i>${KIND[s.k][0]}</i><span><b>${esc(s.t)}</b><span>${esc(s.p)}${s.acc<0?'，位置待確認':''}</span></span></button>`).join('')+(b.length?`<h3>校園建築</h3>`+b.map(([b,i])=>`<button class="row" data-b="${i}"><i>樓</i><span><b>${esc(b[0])}</b></span></button>`).join(''):'')+(r.length||b.length?'':'<p>沒有符合的怪談。換個關鍵字，或把類型改回「全部」。</p>'),false);marks()}
 function story(id,fly=true){const s=ST.find(s=>s.id==id);if(!s)return;cur=s;view='story';seen.add(id);try{localStorage.setItem('ccu-seen',JSON.stringify([...seen]))}catch(e){}
  const field=s.v.filter(v=>isV(v[0])).length;
- open(KIND[s.k][1]+'怪談',`<h2>${esc(s.t)}</h2><p class="where">${esc(s.p)}${s.acc==1?'':s.acc==0?'（約略位置）':'（位置待確認，未標在地圖上）'}</p><p class="lead">${esc(s.s)}</p>${horror&&s.acc>=0?'<button class="play">體驗這則怪談</button>':''}<h3>${s.v.length>1?`${s.v.length} 個版本怎麼說`:'出處'}</h3><ul class="ver">${s.v.map(([k,t])=>`<li>${isV(k)?`<b>${k[0]=='S'?'學生訪談':'田野紀錄'} ${k}</b>`:`<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`}${esc(t)}</li>`).join('')}</ul>${s.n?`<p class="note">${esc(s.n)}</p>`:''}`,true);
+ open(KIND[s.k][1]+'怪談',`<h2>${esc(s.t)}</h2><p class="where">${esc(s.p)}${s.acc==1?'':s.acc==0?'（約略位置）':'（位置待確認，未標在地圖上）'}</p><p class="lead">${esc(s.s)}</p>${horror&&s.acc>=0?'<button class="play">體驗這則怪談</button>':''}<h3>${s.v.length>1?`${s.v.length} 個版本怎麼說`:'出處'}</h3><ul class="ver">${s.v.map(([k,t])=>`<li>${isV(k)?`<b>${k[0]=='S'?'學生訪談 '+k:k[0]=='F'?'田野紀錄 '+k:'匿名訪談'}</b>`:`<a href="${esc(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`}${esc(t)}</li>`).join('')}</ul>${s.n?`<p class="note">${esc(s.n)}</p>`:''}`,true);
  setHash(id);marks();const v=$('veil');v.classList.remove('hit');void v.offsetWidth;v.classList.add('hit');if(window.bell)bell();if(fly&&s.acc>=0&&flyTo)flyTo(s.x,s.y,s.h*.45,s.k=='road'?190:230)}
 function step(d){const r=ST.filter(s=>!kind||s.k==kind);let i=r.indexOf(cur);story(r[(i+d+r.length)%r.length].id)}
 const bars=(a,m)=>a.map(([n,v])=>`<div class="hb"><span>${n}</span><u style="width:${v/m*100}%"></u><b>${v} 組</b></div>`).join('');
@@ -30,7 +30,7 @@ function findings(){view='find';cur=null;open('小組田野訪談',`<h2>同一�
 <h3>「女宿換男宿」的五種說法</h3><ul class="ver"><li><b>S01</b>E 棟原本是女宿，後來改成男宿。</li><li><b>S02</b>E 棟換成男宿，是為了「壓陰氣」。</li><li><b>S03</b>要用男生的陽氣鎮住陰氣，「道家就是這個樣子」。</li><li><b>S04</b>忘記是 E 棟還是 B 棟，只記得以前是女宿。</li><li><b>S07</b>整個男女宿位置互換，衣櫃也全部加了隔板。</li></ul>
 <h3>從哪裡聽來</h3>${bars([['Dcard、網路',3],['學長姐',3],['室友',2],['老師',1],['親身經驗',1]],3)}<p class="where">一組可能有好幾個來源。</p>
 <h3>為什麼會一直傳下去</h3><p>「即便這最後是假的，我們也是會一代一代傳下去。」S03 認為，嚇學弟妹本身就是樂趣。</p><p>S04 的學生沒有特別往下傳，因為新生自己上 Dcard 查就知道了。</p><p>S02 反而有點失望：來中正以前很期待，結果「鬼故事比我想像中少很多」。</p>
-<h3>關於這張地圖</h3><p>「打貓學園怪談」小組製作，是「民雄學．學民雄」的課程作業。打貓是民雄的舊稱。</p><p>受訪者一律匿名，S 是學生訪談，F 是現場紀錄。這裡收錄的是傳說，沒有查證真假，也不追究當事人是誰。</p><p>建築、道路和水域來自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 貢獻者</a>（ODbL）。沒有樓層資料的建築高度是估計值，後山地形、樹木和立體角色都是示意。</p><p class="note">有些傳說提到死亡。如果你最近很難受，可以撥安心專線 1925，24 小時都有人接聽。</p>`,false);marks()}
+<h3>關於這張地圖</h3><p>「打貓學園怪談」小組製作，是「民雄學．學民雄」的課程作業。打貓是民雄的舊稱。</p><p>受訪者一律匿名，S 是學生訪談，F 是現場紀錄，「匿名訪談」是後來另外補問的。這裡收錄的是傳說，除了 E 棟幾則附上查證結果，其他沒有查證真假，也不追究當事人是誰。</p><p>建築、道路和水域來自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 貢獻者</a>（ODbL）。沒有樓層資料的建築高度是估計值，後山地形、樹木和立體角色都是示意。</p><p class="note">有些傳說提到死亡。如果你最近很難受，可以撥安心專線 1925，24 小時都有人接聽。</p>`,false);marks()}
 let setThread=t=>{thread=t};
 function why(){view='why';cur=null;open('故事解析',WHY(THREADS,ST),false);setHash('why');marks()}
 function building(i,fly){const b=D.B[i];view='b';cur=null;const near=ON.filter(s=>inside(s.x,s.y,P(b[3]))||edge(s.x,s.y,P(b[3]))<14);
@@ -248,7 +248,7 @@ function frame(t,once){if(!once)requestAnimationFrame(frame);if(document.hidden)
  if(dirty){cam.updateMatrixWorld();place();dirty=false}
  R.render(S,cam)}
 const bigHead=head;
-horror=HORROR({S,R,H,ON,D,P,inside,edge,cen,calm,esc,story,au:()=>au,toggleSound:()=>$('cSnd').onclick(),hemi,sun,wallM,lampPts:lamps[0],trees:forest,pines,
+horror=HORROR({S,R,H,lam,ord,ON,D,P,inside,edge,cen,calm,esc,story,au:()=>au,toggleSound:()=>$('cSnd').onclick(),hemi,sun,wallM,lampPts:lamps[0],trees:forest,pines,
  props:()=>[lady,redL,behind,bigHead,mist,dark,red,...altG,...fogs.map(f=>f.m),...wisps.map(w=>w.m),...ON.map(s=>s.ln)],onExit:()=>{R.setRenderTarget(null);light();marks();size();home()}});
 size();light();marks();cam.position.set(-500,900,1400);O.target.set(-20,0,60);home();if(calm||location.hash)anim.d=1;
 window.__map={horror,frame,cam,O,go,flyTo,R};
