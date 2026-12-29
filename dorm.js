@@ -36,44 +36,65 @@ function panel(m,x,z,y,gs,rot=0,l=1.18,w=.56){const a=rot?[w,l]:[l,w];m.ce('louv
 const bare=(m,g,x,z,y)=>{m.cyl('ivory',[x,y,z],[x,y-.05,z],.055,8);m.cyl('tube',[x,y-.05,z],[x,y-.14,z],.032,8,{em:g,cap:1});m.bulb(g,[x,y-.19,z],2.1)};
 
 // ---------- 樓梯間（單側，x 為右側；門在 z=5.2 面向電梯間）----------
-const ST={z0:5.2,z1:6.75,z2:8.99,z3:10.12,x0:2.36,xm:3.53,x1:CW,n:9};
-function stairLevel(m,y,o){const{z0,z1,z2,z3,x0,xm,x1,n}=ST,r=FH/2/n,t=(z2-z1)/(n-1),wl=(a,b,c,d,p={})=>m.W('wall',a,b,c,d,{y0:y,y1:y+FH,sk:'tered',skh:.12,col:o.main?1:0,...p});
- // 門牆 z0（從梯間看，向 -z）、側牆、後牆
- wl(x0,z0,x1,z0,{op:[[.4,1.5,0,2.12]]});wl(x1,z0,x1,z3-.35);wl(x1,z3-.35,x1-.55,z3);wl(x1-.55,z3,x0+.55,z3);wl(x0+.55,z3,x0,z3-.35);wl(x0,z3-.35,x0,z0);
- // 平台
- m.fl('ter',x0,z0,x1,z1,y);m.ce('ceil',x0,z0,x1,z1,y+FH-.2);m.w('ceil',x0,z1,x1,z1,y+FH-.2,y+FH);for(const[a,b]of[[x0,x0+.13],[x1-.13,x1]])m.fl('tered',a,z0,b,z1,y+.004);m.fl('tered',x0,z1-.13,x1,z1,y+.004);
- const q0=m.Q.length;if(!o.noUp){for(let i=0;i<n;i++){const Y=y+r*(i+1),Z=z1+t*i;m.w('ter',x1*0+xm-.06,Z,x0,Z,Y-r,Y);if(i<n-1){m.fl('ter',x0,Z,xm-.06,Z+t,Y);m.box('rail',x0+.03,Y-.012,Z-.012,xm-.09,Y+.004,Z+.03,{skip:'nd'})}}
-  m.fl('ter',x0,z2,x1,z3,y+FH/2);m.ce('ceil',x0,z2,x1,z3,y+FH/2-.2);m.w('ceil',x1,z2,x0,z2,y+FH/2-.2,y+FH/2-r*.98);
-  m.q('ceil',[x0,y-.16,z1],[xm-.06-x0,0,0],[0,FH/2-r,z2-z1]);
-  // 後半段往上
-  for(let i=0;i<n;i++){const Y=y+FH/2+r*(i+1),Z=z2-t*i;m.w('ter',xm+.06,Z,x1,Z,Y-r,Y);if(i<n-1){m.fl('ter',xm+.06,Z-t,x1,Z,Y);m.box('rail',xm+.09,Y-.012,Z-.03,x1-.03,Y+.004,Z+.012,{skip:'sd'})}}
-  m.q('ceil',[x1,y+FH/2-.16,z2],[xm+.06-x1,0,0],[0,FH/2-r,z1-z2]);
-  // 斜矮牆與扶手
-  const hw=.62;
-  const pr=(X,ya,za,yb,zb,flip)=>{const u=[0,yb-ya,zb-za];m.q('wall',flip?[X,yb-.14,zb]:[X,ya-.14,za],flip?u.map(v=>-v):u,[0,hw+.2,0])};
-  const y0=y+r*.6,yh=y+FH/2;pr(xm-.06,y0,z1,yh,z2,0);pr(xm+.06,yh,z2,y+FH+r*.6-r,z1,0);pr(xm+.06,y0,z1,yh,z2,1);pr(xm-.06,yh,z2,y+FH-r*.4,z1,1);
-  m.q('ter',[xm-.06,y0+hw+.06,z1],[.12,0,0],[0,yh-y0,z2-z1].map(v=>v));m.q('ter',[xm+.06,yh+hw+.06,z2],[-.12,0,0],[0,FH/2-r*.4,z1-z2]);
-  m.box('wall',xm-.06,y,z1-.1,xm+.06,y+hw+.3,z1);m.box('wall',xm-.06,yh-.2,z2,xm+.06,yh+hw+.06,z2+.1);
-  const rl=.98,a=[xm,y0+rl,z1-.05],b=[xm,yh+rl,z2+.04],c=[xm,y+FH+rl-r*.4,z1-.05];m.cyl('rail',a,b,.025,6);m.cyl('rail',b,c,.025,6);for(const k of[0,.5,1]){const p=add(a,[b[0]-a[0],b[1]-a[1],b[2]-a[2]],k),q=add(b,[0,c[1]-b[1],c[2]-b[2]],k);if(k<1)m.cyl('rail',[p[0],p[1]-.4,p[2]],p,.016,5);m.cyl('rail',[q[0],q[1]-.4,q[2]],q,.016,5)}
-  // 平台壁燈
-  m.box('ivory',xm-.09,yh+2.05,z3-.07,xm+.09,yh+2.2,z3,{skip:'s'});m.cyl('tube',[xm,yh+2.05,z3-.1],[xm,yh+1.94,z3-.1],.034,8,{em:0,cap:1});m.bulb(o.lv<0?1:0,[xm,yh+1.9,z3-.16],1.9);if(o.lv==1){for(let i=q0;i<m.Q.length;i++)m.Q[i].dk=64;const p={dk:66,no:1};m.ce('ceil',x0,z1,x1,z3,y+FH-.2,p);m.box('wall',x0,y,z1-.06,xm,y+1,z1+.06,p)}}
- else{m.ce('ceil',x0,z1,x1,z3,y+2.9);m.box('wall',x0,y,z1-.06,xm,y+1,z1+.06);if(o.main)m.seg(x0,z1,xm,z1)}
- // 樓層牌、開關、門框（門扇為動態）
- m.dec('fplate',3.35,y+2.42,z0,.34,.2,'s',{cell:o.lv+1});m.dec('switch',x1,y+1.12,z0+.32,.12,.07,'w');
- fr(m,2.76,z0,3.86,y,2.12)}
+// 照片：門內是一段通道，走到底是轉角平台，接著往電梯背後轉，繞中間的天井一圈，四段、每段五階到下一樓。
+// 一樓沒有門也沒有地下室：開口一進去就先上六階，到第一個轉角平台（離地約一公尺）；平台正前方是矮牆和扶手，要從那裡往下看，才看得到底下那塊鋪舊方磚的空地。
+const ST={z0:5.2,zp:6.7,za:7.85,zb:9.02,z3:10.12,xa:.46,xb:1.56,xc:2.68,xe:2.76,xd:3.6,x1:CW-.01,ch:.5,r:FH/20,e:FH*.3},SQ=FH/4;
+// 某一點離該層平台多高（0～一層樓）；天井裡不會站人
+const stairH=(x,z)=>{const{za,zb,xb,xc,xe,xd}=ST,k=(a,b,t)=>Math.min(1,Math.max(0,(t-a)/(b-a)));if(z<za)return x>xc?0:SQ*k(xc,xb,x);if(z>=zb)return SQ*(2+k(xb,xe,x));return x<(xb+xd)/2?SQ*(1+k(za,zb,z)):SQ*(3+k(zb,za,z))};
+const inStair=(x,z)=>x<ST.x1&&(z>ST.z0+.05&&x>ST.xc-.02||z>ST.zp-.02&&x>ST.xa-.05)&&z<ST.z3+.15;
+function qn(m,mat,o,u,v,n,p){const c=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(c[0]*n[0]+c[1]*n[1]+c[2]*n[2]<0){o=add(o,u);u=u.map(a=>-a)}m.q(mat,o,u,v,p)}
+// 一段樓梯：p 天井側起點、d 往上的方向、w 靠牆的方向、fw 寬、R 水平長、y0 起點高
+function fly(m,p,d,w,fw,R,y0,n=5){const r=ST.r,t=R/(n-1),D=[d[0],0,d[1]],W=[w[0],0,w[1]],up=[0,1,0],at=(s,q,h)=>[p[0]+d[0]*s+w[0]*q,h,p[1]+d[1]*s+w[1]*q],mul=(a,k)=>a.map(x=>x*k),nd=mul(D,-1);
+ for(let i=0;i<n;i++){const s=t*i,Y=y0+r*(i+1);qn(m,'ter',at(s,0,Y-r),mul(W,fw),[0,r,0],nd);for(const[a,b]of[[.06,.2],[fw-.16,fw]])qn(m,'tered',add(at(s,a,Y-r),D,-.003),mul(W,b-a),[0,r,0],nd);
+  if(i<n-1){qn(m,'ter',at(s,0,Y),mul(W,fw),mul(D,t),up);for(const[a,b]of[[.06,.2],[fw-.16,fw]])qn(m,'tered',at(s,a,Y+.003),mul(W,b-a),mul(D,t),up)}
+  const A=at(s-.012,.2,Y-.02),B=at(s+.035,fw-.16,Y+.006);m.box('black',Math.min(A[0],B[0]),A[1],Math.min(A[2],B[2]),Math.max(A[0],B[0]),B[1],Math.max(A[2],B[2]),{skip:'d'})}
+ /* 底面多出 6 公分，接到矮牆外側，才不會從底下看到縫 */const ow=.06,fo=fw+ow;qn(m,'ceil',at(0,-ow,y0-.3),mul(W,fo),add(mul(D,R),[0,r*n,0]),[0,-1,0]);qn(m,'ceil',at(0,-ow,y0-.3),mul(W,fo),[0,.14,0],nd);qn(m,'ceil',at(R,-ow,y0+r*n-.3),mul(W,fo),[0,.14,0],D);qn(m,'tered',at(0,fw-.008,y0),add(mul(D,R),[0,r*n,0]),[0,.3,0],mul(W,-1))}
+// 天井邊的矮牆（可斜）：從 A 到 B，w 指向樓梯這一側；上面一支不鏽鋼扶手
+const PH=.68,RH=1.04;
+function par(m,A,B,a,b,w){const U=[B[0]-A[0],b-a,B[1]-A[1]],W=[w[0],0,w[1]],at=(q,h)=>[A[0]+w[0]*q,h,A[1]+w[1]*q],sl=Math.abs(b-a)>.01;
+ qn(m,'wall',at(.06,a-.1),U,[0,PH+.1,0],W);{const t=sl?.3:.16;qn(m,'wall',at(-.06,a-t),U,[0,PH+t,0],W.map(x=>-x))}qn(m,'ter',at(-.085,a+PH+.03),U,W.map(x=>x*.17),[0,1,0]);for(const s of[1,-1])qn(m,'ter',at(s*.085,a+PH-.01),U,[0,.04,0],W.map(x=>x*s));
+ qn(m,'tered',at(.068,a),U,[0,sl?.3:.12,0],W);m.cyl('rail',[A[0],a+RH,A[1]],[B[0],b+RH,B[1]],.026,6)}
+function storey(m,y,o){const{z0,zp,za,zb,z3,xa,xb,xc,xe,xd,x1,ch,r}=ST,q=SQ,F=o.first,e=F?ST.e:0,P=[[xc,z0],[x1,z0],[x1,z3-ch],[x1-ch,z3],[xa+ch,z3],[xa,z3-ch],[xa,zp],[xc,zp],[xc,z0]],g=o.g||0;
+ for(let i=0;i<8;i++)m.W('wall',...P[i],...P[i+1],{y0:y-e,y1:y+FH,col:o.main?1:0,...(i?{}:{op:[F?[.02,x1-xc-.08,y-e,y-e+2.6]:[.08,1.18,y,y+2.12]]})});
+ const slab=(a,b,c,d,L)=>{m.fl('ter',a,b,c,d,L);m.ce('ceil',a,b,c,d,L-.16)},sk=(a,b,c,d,L)=>{const l=Math.hypot(c-a,d-b),n=[-(d-b)/l*.01,(c-a)/l*.01];m.w('tered',a+n[0],b+n[1],c+n[0],d+n[1],L,L+.12)};
+ // 通道與四個轉角平台
+ if(F){const n=6,t=(zp-z0-.02)/(n-1);for(let i=0;i<n;i++){const Z=z0+.02+t*i,Y=y-e+r*(i+1);m.w('ter',x1,Z,xc,Z,Y-r,Y);for(const[a,b]of[[xc,xc+.16],[x1-.16,x1]]){m.w('tered',b,Z-.003,a,Z-.003,Y-r,Y);if(i<n-1)m.fl('tered',a,Z,b,Z+t,Y+.003)}if(i<n-1)m.fl('ter',xc,Z,x1,Z+t,Y);m.box('black',xc+.16,Y-.02,Z-.012,x1-.16,Y+.006,Z+.035,{skip:'d'})}
+  for(const[x,n0]of[[xc+.008,[1,0,0]],[x1-.008,[-1,0,0]]])qn(m,'tered',[x,y-e,z0+.02],[0,e,zp-z0-.02],[0,.3,0],n0)}
+ else{slab(xc,z0,x1,zp,y);sk(x1,z0,x1,zp,y);sk(xc,zp,xc,z0,y);m.fl('tered',xc,z0,xc+.12,zp,y+.003);m.fl('tered',x1-.12,z0,x1,zp,y+.003)}
+ slab(xc,zp,x1,za,y);sk(x1,zp,x1,za,y);m.fl('tered',x1-.12,zp,x1,za,y+.003);m.fl('tered',xc,za-.18,F?x1:xd,za-.06,y+.003);m.w('ceil',xc,za,x1,za,y-.16,y);
+ slab(xa,zp,xb,za,y+q);sk(xb,zp,xa,zp,y+q);sk(xa,za,xa,zp,y+q);
+ slab(xa,zb,xb,z3,y+2*q);sk(xa,z3-ch,xa,zb,y+2*q);sk(xa+ch,z3,xa,z3-ch,y+2*q);sk(xb,z3,xa+ch,z3,y+2*q);
+ slab(xe,zb,x1,z3,y+3*q);sk(x1,zb,x1,z3-ch,y+3*q);sk(x1,z3-ch,x1-ch,z3,y+3*q);sk(x1-ch,z3,xe,z3,y+3*q);m.w('ceil',xd,zb,xe,zb,y+3*q-.16,y+3*q);
+ // 四段樓梯
+ fly(m,[xc,za],[-1,0],[0,-1],za-zp,xc-xb,y);fly(m,[xb,za],[0,1],[-1,0],xb-xa,zb-za,y+q);fly(m,[xb,zb],[1,0],[0,1],z3-zb,xe-xb,y+2*q);fly(m,[xd,zb],[0,-1],[1,0],x1-xd,zb-za,y+3*q);
+ // 天井四周的矮牆；一樓的第一個平台正前方整段都是矮牆
+ par(m,[F?x1:xd,za],[xc,za],y,y,[0,-1]);par(m,[xc,za],[xb,za],y,y+q,[0,-1]);par(m,[xb,za],[xb,zb],y+q,y+2*q,[-1,0]);par(m,[xb,zb],[xe,zb],y+2*q,y+3*q,[0,1]);par(m,[xe,zb],[xd,zb],y+3*q,y+3*q,[0,1]);par(m,[xd,zb],[xd,za],y+3*q,y+FH,[1,0]);
+ for(const[x,z,L,c]of[[xd,za,y,1],[xc,za,y,0],[xb,za,y+q,1],[xb,zb,y+2*q,1],[xe,zb,y+3*q,0],[xd,zb,y+3*q,1]]){if(c){m.box('wall',x-.06,L-.3,z-.06,x+.06,L+PH,z+.06,{skip:'u'});m.fl('ter',x-.085,z-.085,x+.085,z+.085,L+PH+.031)}m.cyl('rail',[x,L+PH,z],[x,L+RH,z],.024,6)}
+ // 壁燈：第一個平台、對角的平台
+ m.box('ivory',x1-.07,y+2.25,7.17,x1,y+2.4,7.33,{skip:'e'});m.cyl('tube',[x1-.1,y+2.25,7.25],[x1-.1,y+2.14,7.25],.034,8,{em:g,cap:1});m.bulb(g,[x1-.17,y+2.1,7.25],1.5);
+ {const L=y+2*q,X=1.12;m.box('ivory',X-.09,L+2.05,z3-.07,X+.09,L+2.2,z3,{skip:'s'});m.cyl('tube',[X,L+2.05,z3-.1],[X,L+1.94,z3-.1],.034,8,{em:g,cap:1});m.bulb(g,[X,L+1.9,z3-.17],1.7)}
+ m.dec('switch',x1,y-e+1.12,z0+.32,.12,.07,'w');
+ if(F){flat(m,y);// 滅火器：靠走廊牆的角落，09–16 側三支、另一側兩支
+  for(const[z,p]of[[7.62,{}],[7.44,{}],[7.26,{dk:90}]]){const x=x1-.12;m.cyl('red',[x,y+.02,z],[x,y+.46,z],.075,10,{cap:1,...p});m.cyl('black',[x,y+.46,z],[x,y+.56,z],.024,6,{cap:1,...p});m.cyl('black',[x,y+.5,z],[x-.08,y+.28,z],.01,4,p)}
+  // 隔牆上的電箱：01–08 側是一整片，09–16 側是兩個小的
+  m.dec('steelv',xc,y-e+1.86,6.02,.86,1.62,'e',{dk:92});m.dec('steelv',xc,y-e+1.12,5.62,.5,.56,'e',{dk:90});m.dec('steelv',xc,y-e+1.2,6.05,.22,.42,'e',{dk:90})}
+ else{fr(m,2.76,z0,3.86,y,2.12);if(o.plate!=null)m.dec('fplate',3.31,y+2.42,z0,.34,.2,'s',{cell:o.plate});
+  if(o.dyn){const p={dk:40};m.w('steeld',3.86,z0+.02,2.76,z0+.02,y,y+2.12,{fit:1,...p});m.w('steeld',2.76,z0+.062,3.86,z0+.062,y,y+2.12,{fit:1,...p});m.w('frame',2.76,z0+.02,2.76,z0+.062,y,y+2.12,p);m.box('rail',2.86,y+.98,z0+.09,3.72,y+1.05,z0+.15,p);
+   for(const z of[5.72,5.94])m.dec('steelv',xc,y+.6,z,.18,.68,'e');
+   // 大電箱：只有 09–16 側（tag 91）
+   const x=x1,k={skip:'e',dk:90};m.box('ecab',x-.16,y+.32,5.75,x,y+1.95,6.6,k);for(let i=0;i<3;i++)for(let j=0;j<3;j++)m.box('black',x-.17,y+1.12+i*.25,5.84+j*.13,x-.155,y+1.22+i*.25,5.87+j*.13,k);m.box('black',x-.17,y+1.0,5.76,x-.158,y+1.02,6.59,k);for(const h of[.75,1.45])m.box('rail',x-.2,y+h,5.8,x-.16,y+h+.07,5.85,{dk:90})}
+  else m.w('steeld',2.76,z0+.02,3.86,z0+.02,y,y+2.12,{fit:1})}}
+// 一樓底下的空地：舊方磚、紙箱、紙屑、壓扁的罐子。只能從轉角的矮牆往下看
+function flat(m,y){const{za,zb,z3,xa,xb,xc,x1}=ST,g=y-ST.e;m.fl('oldt',xa,za,x1,z3,g);m.w('wall',xa,za+.055,xc,za+.055,g,y+SQ-.16);m.w('wall',xc,za+.055,x1,za+.055,g,y);
+ const a=2.62,b=8.98,c=2.98,d=9.28;m.box('card',a,g,b,c,g+.24,d,{skip:'u'});m.fl('dark',a+.012,b+.012,c-.012,d-.012,g+.03);m.w('card',c-.01,b+.012,a+.01,b+.012,g+.03,g+.24);m.w('card',a+.01,d-.012,c-.01,d-.012,g+.03,g+.24);m.w('card',a+.012,b+.01,a+.012,d-.01,g+.03,g+.24);m.w('card',c-.012,d-.01,c-.012,b+.01,g+.03,g+.24);m.q('card',[a,g+.24,b],[c-a,0,0],[0,.07,-.13]);m.q('card',[c,g+.24,b],[0,0,d-b],[.14,-.05,0]);
+ for(const[x,z,w,t,k]of[[2.4,8.7,.2,.4,0],[3.72,8.75,.13,1.9,1],[3.25,8.85,.26,2.6,2],[2.2,9.3,.24,.7,2],[3.95,9.02,.1,.9,1],[4.3,8.7,.12,2.2,1],[4.42,9.3,.2,.2,0],[2.12,8.98,.2,1.2,3],[3.5,9.45,.14,2.9,1],[3.42,9.12,.16,.7,3],[4.05,9.6,.2,1.4,0],[2.75,9.6,.18,2.4,2],[1.2,8.8,.2,.9,0],[1.7,9.5,.14,.3,1]]){const s=Math.sin(t),c2=Math.cos(t);m.q('litter',[x-(c2+s)*w/2,g+.007+k*.001,z-(s-c2)*w/2],[c2*w,0,s*w],[s*w,0,-c2*w],{cell:k})}}
 function fr(m,x0,z,x1,y,h,mt='frame'){for(const[a,b]of[[x0-.07,x0],[x1,x1+.07]])m.box(mt,a,y,z-.06,b,y+h+.07,z+.06);m.box(mt,x0,y+h,z-.06,x1,y+h+.07,z+.06)}
-// 一樓沒有往下的樓梯：樓梯底下只是一塊鋪舊方磚的平地，散著紙箱和紙屑。動態群組 68＝往下那一層（二樓以上才看得到），70＝平地（只有一樓）
-function flat(m){const{z1,z2,z3,x0,xm,x1}=ST,n=m.Q.length;m.fl('oldt',x0,z1,x1,z3,0);
- const[a,b,c,d]=BOX1;m.box('card',a,0,b,c,.24,d,{skip:'u'});m.fl('dark',a+.012,b+.012,c-.012,d-.012,.03);m.w('card',c-.01,b+.012,a+.01,b+.012,.03,.24);m.w('card',a+.01,d-.012,c-.01,d-.012,.03,.24);m.w('card',a+.012,b+.01,a+.012,d-.01,.03,.24);m.w('card',c-.012,d-.01,c-.012,b+.01,.03,.24);m.q('card',[a,.24,b],[c-a,0,0],[0,.07,-.13]);m.q('card',[c,.24,b],[0,0,d-b],[.14,-.05,0]);
- for(const[x,z,w,r,k]of[[3.8,7.02,.2,.4,0],[4.22,7.3,.13,1.9,1],[3.7,7.62,.24,2.6,2],[4.42,7.72,.1,.9,1],[4.05,6.95,.1,2.2,1],[3.72,8.3,.18,.2,0],[4.5,8.32,.2,1.2,3],[3.95,8.62,.14,2.9,1],[4.55,6.98,.16,.7,3],[3.15,8.45,.2,1.4,0],[2.8,8.75,.15,2.4,3]]){const s=Math.sin(r),q=Math.cos(r);m.q('litter',[x-(q+s)*w/2,.007+k*.001,z-(s-q)*w/2],[q*w,0,s*w],[s*w,0,-q*w],{cell:k})}
- for(let i=n;i<m.Q.length;i++){m.Q[i].dk=70;m.Q[i].no=1}}
-const BOX1=[4.12,7.78,4.44,8.06];
-function STAIR(){const m=Mod('stair');stairLevel(m,-FH,{lv:-1});for(const q of m.Q)q.dk=68;flat(m);stairLevel(m,0,{lv:0,main:1});stairLevel(m,FH,{lv:1});
- for(const d of[-FH,0,FH]){const p={dk:d>0?60:d<0?62:40};m.w('steeld',3.86,ST.z0+.02,2.76,ST.z0+.02,d,d+2.12,{fit:1,...p});m.w('steeld',2.76,ST.z0+.062,3.86,ST.z0+.062,d,d+2.12,{fit:1,...p});m.w('frame',2.76,ST.z0+.02,2.76,ST.z0+.062,d,d+2.12,p);m.box('rail',2.86,d+.98,ST.z0+.09,3.72,d+1.05,ST.z0+.15,p)}
- // 電箱（只有 01–08 側，執行時另一側隱藏 tag 90）
- for(const y of[-FH,0,FH]){const x=ST.x1;m.box('ecab',x-.16,y+.32,5.75,x,y+1.95,6.6,{skip:'e',dk:90});for(let i=0;i<3;i++)for(let j=0;j<3;j++)m.box('black',x-.17,y+1.12+i*.25,5.84+j*.13,x-.155,y+1.22+i*.25,5.87+j*.13,{skip:'e',dk:90});m.box('black',x-.17,y+1.0,5.76,x-.158,y+1.02,6.59,{skip:'e',dk:90});for(const h of[.75,1.45])m.box('rail',x-.2,y+h,5.8,x-.16,y+h+.07,5.85,{dk:90})}
- // 中間矮牆與下行段的碰撞由執行時依高度處理
- return m}
+// 三樓以上共用：y=0 是目前這一層的平台。動態群組 64＝上一層（十樓時隱藏）、66＝十樓的頂
+// 光群：0 這一層 1 底下 2 上一層
+function STAIR(){const m=Mod('stair'),{z0,zp,za,z3,xa,xc,x1,ch}=ST;storey(m,-2*FH,{g:1});storey(m,-FH,{g:1});storey(m,0,{g:0,main:1,dyn:1,plate:1});m.fl('oldt',xa,zp,x1,z3,-2*FH-.03);const n=m.Q.length;storey(m,FH,{g:2,plate:2});m.ce('ceil',xa,zp,x1,z3,2*FH-.02);for(let i=n;i<m.Q.length;i++)m.Q[i].dk=64;
+ const p={dk:66,no:1},t=FH+.9;m.ce('ceil',xc,z0,x1,zp,FH-.16,p);m.ce('ceil',xa,zp,x1,za,FH-.165,p);m.w('ceil',xa,za,x1,za,FH-.165,t,p);m.ce('ceil',xa,za,x1,z3,t,p);for(const[a,b,c,d]of[[x1,za,x1,z3-ch],[x1,z3-ch,x1-ch,z3],[x1-ch,z3,xa+ch,z3],[xa+ch,z3,xa,z3-ch],[xa,z3-ch,xa,za]])m.w('wall',a,b,c,d,FH,t,p);return m}
+// 一、二樓共用：y=0 是一樓地面
+function STAIR1(){const m=Mod('stair1');storey(m,ST.e,{first:1,main:1});storey(m,ST.e+FH,{dyn:1,plate:3});storey(m,ST.e+2*FH,{});m.ce('ceil',ST.xa,ST.zp,ST.x1,ST.z3,ST.e+3*FH-.02);return m}
 // ---------- 樓層（one=一樓）----------
 // 光群：0 電梯間 1 逃生燈(綠) 2 右走廊 3 左走廊 4 夜色 5 交誼A/大廳A 6 交誼B/大廳B 7 後側A 8 後側B 9 衛浴 10 出口燈(白) 11 紅燈/販賣機
 const RD=k=>T[k]+(k%2?-.75:.75); // 門中心
@@ -129,9 +150,9 @@ function corridor(m,one,rm=T.map((_,k)=>k),gap){const x0=CW,x1=CO,G=2;m.fl('flo'
   const gx0=1.4,gx1=X0,za=Math.min(z-e*.2,o),zb=Math.max(z-e*.2,o);m.fl('soil',gx0,za,gx1,zb,.0);m.box('conc',gx1-.14,0,za,gx1,.34,zb);m.box('stone',gx0,0,o-.07,gx1,.9,o+.07);m.box('stone',gx0-.14,0,za,gx0,.9,zb);let sd=e>0?3:5;const rn=()=>(sd=sd*16807%2147483647)/2147483647;for(let i=0;i<46;i++){const x=gx0+.2+rn()*(gx1-gx0-.5),w=za+.12+rn()*(zb-za-.24),t=rn()*3.14,h=.25+rn()*.6,l=.3+rn()*.4;m.q('weed',[x-Math.cos(t)*l/2,0,w-Math.sin(t)*l/2],[Math.cos(t)*l,0,Math.sin(t)*l],[(rn()-.5)*.2,h,(rn()-.5)*.2],{fit:1,cell:i%4,no:1})}}}
 function hallHalf(m,one){// 電梯間右半
  const P=one?[]:[[0,.6,1.7,.6,.92,2.28],[1.7,.6,3.2,1.45,.3,2.28],[3.2,1.45,3.2,1.85],[3.2,1.85,3.75,1.85],[3.75,1.85,CW,2.6]];
- m.W('granW',CW,ST.z0,2.35,ST.z0,{y1:2.6,op:[[CW-3.86,CW-2.76,0,2.12]],sk:'redt',bd:'redt'});m.W('gran',2.35,ST.z0,2.35,4.5,{y1:2.6,sk:'granr',skh:.12});fr(m,2.76,ST.z0,3.86,0,2.12);
+ m.W('granW',CW,ST.z0,2.35,ST.z0,{y1:2.6,op:[one?[.08,2,0,2.6]:[CW-3.86,CW-2.76,0,2.12]],sk:'redt',bd:'redt'});m.W('gran',2.35,ST.z0,2.35,4.5,{y1:2.6,sk:'granr',skh:.12});if(one)m.fl('redt',2.7,ST.z0-.13,4.62,ST.z0+.02,.004);else fr(m,2.76,ST.z0,3.86,0,2.12);
  m.box('white',3.05,2.2,ST.z0-.1,3.57,2.4,ST.z0-.05);m.dec('sign',3.31,2.3,ST.z0-.1,.5,.19,'n',{cell:2,em:1,g:.004});m.lamp(1,[3.55,2.2,ST.z0-.13],[-.48,0,0],[0,.19,0],1.7);m.lamp(1,[3.07,2.18,ST.z0-.08],[.48,0,0],[0,0,-.03],2.2);
- m.dec('floorno',4.3,1.75,ST.z0,.26,.2,'n',{cell:0});
+ one?m.dec('floorno',2.35,1.75,4.85,.26,.2,'e',{cell:0}):m.dec('floorno',4.3,1.75,ST.z0,.26,.2,'n',{cell:0});
  if(!one){for(const[a,b,c,d,y0,y1]of P)m.W('wall',a,b,c,d,{y1:2.6,sk:'redt',bd:'redt',op:y0?[[0,Math.hypot(c-a,d-b),y0,y1]]:[]});win(m,1.7,.6,3.2,1.45,.3,2.28,[1,1.5]);
   m.fl('flo',0,.6,1.7,1.45);m.fl('flo',0,1.45,3.2,1.85);m.fl('flo',0,1.85,3.75,2.6);m.q('flo',[1.7,0,1.45],[1.5,0,0],[0,0,-.85],{tri:1});m.q('flo',[3.75,0,2.6],[CW-3.75,0,0],[0,0,-.75],{tri:1});
   m.ce('ceil',0,.6,1.7,1.45,2.42);m.ce('ceil',0,1.45,3.2,1.85,2.42);m.q('ceil',[1.7,2.42,1.45],[0,0,-.85],[1.5,0,0],{tri:1});m.w('ceil',0,1.85,3.2,1.85,2.42,2.6);m.ce('ceilp',0,1.85,3.75,2.6,2.6);m.q('ceilp',[3.75,2.6,2.6],[0,0,-.75],[CW-3.75,0,0],{tri:1});
@@ -223,13 +244,34 @@ function turn(t,m){const p=v=>[v[2]+LBX,v[1],LBZ-v[0]],d=v=>[v[2],v[1],-v[0]];fo
 const LZ0=-29.6,LZ1=-20.6,LX0=-12,LX1=9.5,LH=5.4;
 function rail2(m,x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L,nx=-dz,nz=dx,r=.15,y=1.08;const P=(a,t)=>[x0+dx*a+nx*Math.cos(t)*r,y+Math.sin(t)*r,z0+dz*a+nz*Math.cos(t)*r];for(let i=0;i<6;i++){const t0=-1.571+i/6*3.1416,t1=-1.571+(i+1)/6*3.1416,a=P(0,t0),b=P(0,t1);m.q('bump',a,[x1-x0,0,z1-z0],[b[0]-a[0],b[1]-a[1],b[2]-a[2]],{sm:1})}m.seg(x0+nx*.13,z0+nz*.13,x1+nx*.13,z1+nz*.13)}
 function LW(m,x0,z0,x1,z1,op=[],o={}){m.W('wall',x0,z0,x1,z1,{y1:o.h||LH,dado:['lgran',.93],op,sk:'granr',skh:.1});const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L,nx=-dz,nz=dx,at=a=>[x0+dx*a+nx*.008,z0+dz*a+nz*.008];let c=0;const S=(a,b)=>{if(b-a<.05)return;const p=at(a),q=at(b);m.w('granr',...p,...q,.42,.52);m.w('granr',...p,...q,.8,.88);rail2(m,...p,...q)};for(const[a,b,e]of op.filter(q=>q[2]<1.2).sort((p,q)=>p[0]-q[0])){S(c,a);c=b}S(c,L)}
+// 玻璃大門：由外往內看，左起固定玻璃、單扇門、雙扇門、單扇門、固定玻璃；感應機在左邊第一根柱子上。dk 100 是會開的那扇，101／102 是感應機的燈
+const GZ=[0,.95,1.8,2.6,3.4,4.25,5.2].map(v=>LZ1-7.1+v),GATE={x:LX0,h:GZ[2],e:GZ[1],dk:100};
+function gateway(m){const X=LX0,F='sfr',bar=(z0,z1,y0,y1,t=.04,p={})=>m.box(F,X-t,y0,z0,X+t,y1,z1,p),gl=(z0,z1,y0,y1,p={})=>m.w('glass',X,z0,X,z1,y0,y1,{no:1,nl:1,fit:1,...p}),
+ both=(mt,z0,z1,y0,y1,g,p={})=>{m.w(mt,X+g,z1,X+g,z0,y0,y1,p);m.w(mt,X-g,z0,X-g,z1,y0,y1,p)};
+ GZ.forEach((z,i)=>{if(i!=3){const c=i==0?z+.035:i==6?z-.035:z;bar(c-.035,c+.035,0,3.35)}});bar(GZ[0],GZ[6],2.24,2.36,.05);bar(GZ[0],GZ[6],3.29,3.35);m.fl('granr',X-.12,GZ[0],X+.001,GZ[6],.003);
+ for(const[i,j]of[[0,1],[1,2],[2,4],[4,5],[5,6]])gl(GZ[i],GZ[j],2.36,3.29);
+ for(const i of[0,5]){const a=GZ[i]+.05,b=GZ[i+1]-.035;bar(a,b,0,.07);bar(a,b,1.02,1.07);gl(a,b,.07,2.24)}
+ const leaf=(z0,z1,h,p={})=>{const t=.022;bar(z0,z0+.055,.015,2.235,t,p);bar(z1-.055,z1,.015,2.235,t,p);bar(z0,z1,.015,.12,t,p);bar(z0,z1,2.165,2.235,t,p);gl(z0+.05,z1-.05,.12,2.17,p.dk?{dk:p.dk}:{});for(const s of p.dk?[]:[-1,1]){m.cyl('rail',[X+s*.055,.92,h],[X+s*.055,1.24,h],.011,8,p);for(const y of[.95,1.21])m.cyl('rail',[X+s*.02,y,h],[X+s*.055,y,h],.007,6,p)}};
+ leaf(GZ[1]+.038,GZ[2]-.038,GZ[1]+.066,{dk:100});leaf(GZ[2]+.038,GZ[3]-.003,GZ[3]-.03);leaf(GZ[3]+.003,GZ[4]-.038,GZ[3]+.03);leaf(GZ[4]+.038,GZ[5]-.038,GZ[4]+.066);
+ for(const[i,o]of[[0,.05],[1,.1],[4,.1],[5,.05]])for(let k=0;k<3;k++)both('blue',GZ[i]+o,GZ[i+1]-o,1.2+k*.075,1.24+k*.075,.006,i==1?{dk:100}:{});
+ // 告示：正面朝外，裡面看到的是紙背
+ for(const[z,y,c,q]of[[GZ[2]+.24,1.86,0],[GZ[2]+.47,1.74,1],[GZ[2]+.24,1.5,2],[GZ[2]+.47,1.4,1],[GZ[2]+.24,1.16,3],[GZ[2]+.47,1.06,3],[GZ[1]+.34,1.62,0,1],[GZ[0]+.44,1.72,2]]){const p=q?{dk:100}:{};m.dec('paper',X-.004,y,z,.21,.3,'w',{cell:c,g:.004,...p});m.dec('white',X+.004,y,z,.21,.3,'e',{g:.004,...p})}
+ m.box('tered',X-.062,2.37,GZ[3]-.15,X-.05,3.28,GZ[3]+.15);m.dec('redsign',X-.062,2.825,GZ[3],.28,.9,'w',{g:.003});m.box('tered',X+.05,2.37,GZ[3]-.15,X+.058,3.28,GZ[3]+.15);
+ // 柱子上的對講機、感應機、開關與線管；左邊玻璃上的酒精機
+ const z=GZ[1],x=X-.04;m.box('pvc',x-.014,1.66,z-.012,x,3.3,z+.012);m.box('pvc',x-.01,1.16,z+.012,x,1.52,z+.022);m.box('ivoryd',x-.036,1.53,z-.052,x,1.68,z+.052);for(let i=0;i<5;i++)m.box('dark',x-.038,1.575+i*.017,z-.034,x-.036,1.581+i*.017,z+.034,{skip:'eud'});
+ m.box('plas',x-.03,1.27,z-.042,x,1.48,z+.042);m.box('plas',x-.046,1.285,z-.034,x-.03,1.465,z+.034,{skip:'e'});m.dec('rdr',x-.046,1.375,z,.066,.178,'w',{g:.002});m.dec('rled',x-.046,1.437,z-.016,.012,.012,'w',{g:.004,em:16,dk:101});m.dec('rled',x-.046,1.437,z,.052,.03,'w',{g:.0045,em:16,dk:102});
+ m.box('ivory',x-.022,1.02,z-.042,x,1.15,z+.042);m.dec('dark',x-.022,1.085,z,.016,.05,'w',{g:.003});m.box('white',x-.05,1.18,z-.36,x,1.5,z-.23);m.box('white',x-.055,1.1,z-.35,x,1.12,z-.24);m.dec('dark',x-.05,1.4,z-.295,.04,.13,'w',{g:.003});m.dec('dark',x-.05,1.225,z-.295,.08,.045,'w',{g:.003});
+ // 裡面的開門鈕、門弓器
+ m.box('ivory',X+.04,1.02,z-.042,X+.06,1.15,z+.042);m.dec('switch',X+.06,1.085,z,.05,.09,'e',{g:.003});/* 橫拉門走在裡側的軌道上，往左（由外看）滑到固定玻璃後面 */m.box(F,X+.055,2.235,GZ[0],X+.13,2.33,GZ[2]+.03);m.box('steelh',X+.082,0,GZ[0]+.04,X+.098,.012,GZ[2]);for(const q of m.Q)if(q.dk==100)q.o=[q.o[0]+.09,q.o[1],q.o[2]];
+ // 門廊的兩支日光燈，從外面照進來
+ for(const c of[-1.3,1.3]){m.lamp(5,[X-.42,3.2,GZ[3]+c+.6],[0,0,-1.2],[.06,0,0],1.5);m.lamp(5,[X-.42,3.2,GZ[3]+c+.6],[0,0,-1.2],[0,.06,0],1.1)}
+ m.seg(X,GZ[0],X,GZ[1]);m.seg(X,GZ[2],X,GZ[6])}
 function lobby(m){m.fl('lob',LX0,LZ0,LX1,LZ1);m.ce('ceil',LX0,LZ0,LX1,LZ1,LH);
  // 北牆：窗＋信箱；東牆：字畫；南牆：開口；西牆：玻璃大門
  LW(m,LX0,LZ0,LX1,LZ0,[[2.6,4.8,.95,3],[6.6,8,.95,2.9],[12,13.6,.95,2.9],[15.6,17,.95,2.9]]);for(const[a,b,h]of[[2.6,4.8,3],[6.6,8,2.9],[12,13.6,2.9],[15.6,17,2.9]])win(m,LX0+a,LZ0,LX0+b,LZ0,.95,h,[1,1,1,1],{g:'grille',plain:1,mt:'sfr'});
  LW(m,LX1,LZ0,LX1,LZ1);
  LW(m,LX1,LZ1,LX0,LZ1,[[.55,1.85,0,2.75],[4.45,7.45,0,2.75],[LX1+2.2,LX1+4.8,0,2.6],[LX1+6.6,LX1+8.9,0,2.6]]);
- m.W('wall',LX0,LZ1,LX0,LZ0,{y1:LH,op:[[1.9,7.1,0,3.35]],dado:['lgran',.93],sk:'granr'});win(m,LX0,LZ1-1.9,LX0,LZ1-7.1,2.3,3.35,[1.1,1.9,1.9,1.1],{plain:1});win(m,LX0,LZ1-1.9,LX0,LZ1-3,0,2.3,[1],{plain:1});win(m,LX0,LZ1-6,LX0,LZ1-7.1,0,2.3,[1],{plain:1});win(m,LX0,LZ1-3,LX0,LZ1-6,0,2.3,[1,1,1,1],{plain:1});m.seg(LX0,LZ1-1.9,LX0,LZ1-7.1);
- for(let i=0;i<3;i++)m.w('blue',LX0+.03,LZ1-1.9,LX0+.03,LZ1-7.1,1.2+i*.075,1.24+i*.075);m.dec('redsign',LX0+.04,2.85,LZ1-4.5,.3,.95,'e');for(const[z,c]of[[-23.05,1],[-23.3,2],[-27.2,0],[-25.2,3],[-24.9,1]])m.dec('paper',LX0+.04,1.62,z,.21,.3,'e',{cell:c});
+ m.W('wall',LX0,LZ1,LX0,LZ0,{y1:LH,op:[[1.9,7.1,0,3.35]],dado:['lgran',.93],sk:'granr'});gateway(m);
  // 上層樑與假陽台
  m.box('wall',LX0,3.35,LZ0,LX1,3.75,LZ0+.35,{skip:'nwe'});m.box('wall',LX0,3.05,LZ1-.35,LX1,3.6,LZ1,{skip:'swe'});for(const x of[-10,-5,0,5])m.box('dark',x,3.9,LZ0,x+1.7,5.1,LZ0+.02,{skip:'n'});for(const x of[-8,-1.5,5]){m.box('dark',x,3.95,LZ1-.02,x+1.6,5.1,LZ1,{skip:'s'});m.cyl('bump',[x-.2,3.85,LZ1-.2],[x+1.8,3.85,LZ1-.2],.17,12,{cap:1})}
  for(const x of[-4.6,3.4]){m.box('lgran',x-.55,0,LZ0,x+.55,.93,LZ0+.6,{col:1});m.box('wall',x-.55,.93,LZ0,x+.55,3.35,LZ0+.6);rail2(m,x-.6,LZ0+.6,x+.6,LZ0+.6)}
@@ -365,7 +407,7 @@ function TOP(){const m=Mod('top'),x0=2.1,x1=5.0,z0=2.35,z1=5.2,h=2.5;m.fl('cem',
 const DOOR=(w,h,mt,k)=>{const m=Mod('door');if(mt=='steeld'){m.box('steeld',-w/2,0,-.02,w/2,h,.02,{fit:1})}else m.box(mt,0,0,-.02,w,h,.02,{});return m};
 
 // 光照貼圖排版（離線與瀏覽器結果必須一致）
-const LMC={stair:[10,256,2],std:[9,512,16],one:[8,768,16],shaft:[3.2,512,3],room:[13,384,5],car:[16,192,1],top:[14,192,2],ten:[13,320,4]};
+const LMC={stair:[9,512,3],stair1:[9,512,1],std:[9,512,16],one:[8,768,16],shaft:[3.2,512,3],room:[13,384,5],car:[16,192,1],top:[14,192,2],ten:[13,320,4]};
 function pack(m,n){const[d,W,G]=LMC[n],a=[];m.Q.forEach((q,i)=>{if(q.nl||q.em!=null)return;const f=l=>Math.max(2,Math.min(230,Math.round(l*d)+1)),w=f(Math.hypot(...q.u)),h=f(Math.hypot(...q.v));a.push([i,w,h])});a.sort((p,q)=>q[2]-p[2]||q[1]-p[1]||p[0]-q[0]);let x=0,y=0,rh=0,u=0;for(const[i,w,h]of a){if(x+w+1>W){x=0;y+=rh;rh=0}m.Q[i].r=[x,y,w,h];x+=w+1;rh=Math.max(rh,h+1);u+=w*h}const H=Math.ceil((y+rh)/4)*4;return{W,H,G,dens:d,use:u/W/H}}
-return{LB,LBI,turn,GZ0,GZ1,ONE1:[4,5,6,7,8,9,10,11],pack,LMC,STD,ONE,SHAFT,ROOM,CAR,TOP,TEN,RM,AT,LX0,LX1,LZ0,LZ1,RD,win,FH,CW,CO,H,T,SZ,ST,BOX1,add,Mod,panel,bare,fr,STAIR}})();
+return{GATE,LB,LBI,turn,GZ0,GZ1,ONE1:[4,5,6,7,8,9,10,11],pack,LMC,STD,ONE,SHAFT,ROOM,CAR,TOP,TEN,RM,AT,LX0,LX1,LZ0,LZ1,RD,win,FH,CW,CO,H,T,SZ,ST,stairH,inStair,add,Mod,panel,bare,fr,STAIR,STAIR1}})();
 if(typeof module!='undefined')module.exports=GEO;
