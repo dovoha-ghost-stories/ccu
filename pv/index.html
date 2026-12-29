@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<title>中正怪談地圖｜宣傳片</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="天黑以後，是另一張地圖。90 秒宣傳片，後半段是 E棟夜巡 PV。">
+<meta property="og:type" content="video.other">
+<meta property="og:site_name" content="中正怪談地圖">
+<meta property="og:title" content="中正怪談地圖｜宣傳片">
+<meta property="og:description" content="天黑以後，是另一張地圖。90 秒，建議戴耳機。">
+<meta property="og:url" content="https://dovoha-ghost-stories.github.io/ccu/pv/">
+<meta property="og:image" content="https://dovoha-ghost-stories.github.io/ccu/pv/cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070505">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--kai:"LXGW WenKai TC","Kaiti TC","DFKai-SB",serif}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:#070505;color:#d8cdb4;font:16px/1.7 "Noto Sans TC",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:calc(22px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
+h1{margin:0;font:700 clamp(28px,6vw,42px)/1.2 var(--kai);letter-spacing:.05em;color:#f0c9a8;text-shadow:0 0 6px #b3240f,0 0 26px #8d1206;text-align:center}
+.v{position:relative;width:min(1120px,100vw,calc((100svh - 250px)*16/9));min-width:min(100vw,560px);aspect-ratio:16/9;background:#000;box-shadow:0 0 0 1px #3a1210,0 0 90px #5a0f0a55}
+video{display:block;width:100%;height:100%;background:#000}
+#go{position:absolute;inset:0;width:100%;border:0;background:#0000;color:#f3e6cc;cursor:pointer;display:grid;place-items:center;font:700 18px/1 var(--kai)}
+#go i{width:84px;height:84px;border-radius:50%;background:#7c120dd9;display:grid;place-items:center;box-shadow:0 0 0 1px #d9564a66,0 0 40px #000}#go svg{width:34px;height:34px;fill:#f3e6cc;margin-left:6px}#go:hover i{background:#9c1a12}[hidden]{display:none!important}
+#er{position:absolute;left:0;right:0;bottom:0;margin:0;padding:12px 16px;background:#000c;color:#e9b7a8;text-align:center;font-size:15px}
+p{margin:0;padding:0 20px;text-align:center;color:#a99c80;font-size:15px}
+.b{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:0 16px}.b a,.b button{display:grid;place-items:center;min-height:48px;padding:0 24px;border:1px solid #6b5a3c66;border-radius:2px;background:#14100e;color:#d8cdb4;font:700 16px/1 "Noto Sans TC",sans-serif;text-decoration:none;cursor:pointer}.b a.m{background:#7c120d;border-color:#7c120d;color:#f6e8cf}.b a:hover,.b button:hover{border-color:#d9564a}:focus-visible{outline:2px solid #f0c9a8;outline-offset:3px}
+</style>
+<h1>中正怪談地圖</h1>
+<div class="v"><video id="v" controls playsinline preload="none" poster="poster.jpg" aria-label="中正怪談地圖宣傳片，90 秒"></video><button id="go" aria-label="播放宣傳片"><i><svg viewBox="0 0 24 24"><path d="M4 2l18 10L4 22z"/></svg></i></button><p id="er" role="alert" hidden>影片載入失敗，請重新整理，或改用 Chrome、Safari 開啟。</p></div>
+<p>90 秒，有聲音，建議戴耳機。</p>
+<div class="b"><a class="m" href="https://dovoha-ghost-stories.github.io/ccu/">走進怪談地圖</a><button id="sh">分享連結</button></div>
+<script>
+(()=>{const $=i=>document.getElementById(i),v=$('v'),SRC='pv.m3u8',bad=()=>{$('er').hidden=false};let ok=0,h=null,st=0;
+// 能用 MSE 的瀏覽器走 hls.js，iPhone 走內建播放
+const load=()=>new Promise((y,n)=>{if(ok)return y();const nat=()=>{if(!v.canPlayType('application/vnd.apple.mpegurl'))return n();v.src=SRC;ok=1;y()};if(!window.MediaSource)return nat();const s=document.createElement('script');s.src='hls.light.min.js';s.onerror=nat;s.onload=()=>{if(!Hls.isSupported())return nat();h=new Hls({maxBufferLength:40,autoStartLoad:false});let r=0;h.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;if(r++<3){d.type==Hls.ErrorTypes.MEDIA_ERROR?h.recoverMediaError():h.startLoad()}else bad()});h.loadSource(SRC);h.attachMedia(v);ok=1;y()};document.head.append(s)});
+const run=()=>{if(h&&!st){st=1;h.startLoad(-1)}return v.play()},play=()=>{$('go').hidden=true;load().then(run).catch(e=>{if(!ok)bad();else $('go').hidden=false})};
+$('go').onclick=play;v.addEventListener('play',()=>{$('go').hidden=true;if(!ok||h&&!st)load().then(run).catch(()=>{})});
+$('sh').onclick=async()=>{const u='https://dovoha-ghost-stories.github.io/ccu/pv/',b=$('sh');try{if(navigator.share){await navigator.share({title:document.title,url:u});return}await navigator.clipboard.writeText(u);b.textContent='已複製連結'}catch(e){if(e.name=='AbortError')return;b.textContent=u}setTimeout(()=>b.textContent='分享連結',2600)};
+load().catch(()=>{});
+})();
+</script>
+</html>
