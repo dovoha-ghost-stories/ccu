@@ -124,6 +124,8 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 #act{position:absolute;left:50%;bottom:calc(19% + var(--sb));transform:translateX(-50%);padding:10px 30px 13px;background:#140403d9;border:1px solid #7c120d;color:#e8d9b6;text-align:center;animation:pulse 2.4s ease-in-out infinite;white-space:nowrap}
 #act small{display:block;font-size:13px;color:#b39d83}#act b{font:700 25px/1.2 var(--kai)}#act i{display:none;font:400 13px/1.4 var(--sans,inherit);color:#a8967c;margin-top:3px}
 @media(pointer:fine){body:not(.tch) #act{bottom:auto;top:50%;left:calc(50% + 30px);transform:translateY(-50%);text-align:left;padding:7px 16px 9px;animation:none}body:not(.tch) #act b{font-size:21px}body:not(.tch) #act i{display:block}}
+#bag{position:absolute;left:12px;top:calc(100px + var(--st));padding:5px 11px;background:#0b0908c9;color:#d9c79f;font-size:15px;border-left:2px solid #7c120d}#msg{position:absolute;right:12px;top:calc(100px + var(--st));width:min(330px,calc(100vw - 24px));box-sizing:border-box;padding:11px 14px 12px;border-radius:14px;background:#e9e6dcf5;color:#1f1d19;font-size:16px;line-height:1.55;animation:msgin .35s cubic-bezier(.2,.9,.3,1.1);z-index:3}#msg b{display:block;font-size:13px;color:#6b6354;margin-bottom:2px}@keyframes msgin{from{transform:translateY(-24px);opacity:0}}#intro{position:fixed;inset:0;z-index:32;overflow-y:auto;background:#060505f2;color:var(--bone);display:grid;align-items:center}#intro[hidden]{display:none}#intro>div{max-width:560px;margin:auto;padding:calc(24px + var(--st)) 22px calc(28px + var(--sb))}#intro h2{font:700 36px/1.2 var(--kai);margin:0 0 14px;color:#e8d9b6}#intro p{margin:0 0 12px;line-height:1.8;font-size:17px}#intro dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:16px 0 22px;line-height:1.6}#intro dt{font:700 22px/1.3 var(--kai);color:#ffd98f}#intro dd{margin:0;padding-top:2px}#intro button{font:700 21px/1 var(--kai);padding:14px 26px;background:#8a130d;color:#f4e6c6;border:0;cursor:pointer}#intro button:focus-visible{outline:2px solid #ffd98f;outline-offset:3px}#intro .q{color:#9a907c;font-size:14px;margin:16px 0 0}
+#lids{position:absolute;inset:0;pointer-events:none;overflow:hidden}#lids i{position:absolute;left:-10%;right:-10%;height:62%;background:#040303;transition:transform .42s cubic-bezier(.5,0,.3,1),background .8s}#lids i:first-child{top:0;transform:translateY(-105%);border-radius:0 0 50% 50%/0 0 14% 14%}#lids i:nth-child(2){bottom:0;transform:translateY(105%);border-radius:50% 50% 0 0/14% 14% 0 0}#lids.shut i{transform:none}#lids.lit i{background:#2b0a06}#clk{position:absolute;left:0;right:0;top:38%;text-align:center;font:400 clamp(44px,11vw,72px)/1 var(--kai);letter-spacing:.06em;color:#8b7f69;opacity:0;transition:opacity .6s .3s}#lids.shut #clk{opacity:.8}.abed #dot{display:none}#wtop{z-index:2}.abed #act{bottom:calc(9% + var(--sb))}body.abed:not(.tch) #act{left:50%;top:auto;bottom:calc(7% + var(--sb));transform:translateX(-50%);text-align:center}
 #dot{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none}#dot::before,#dot::after{content:'';position:absolute;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}#dot::before{width:5px;height:5px;background:#efe7d2;opacity:.75;box-shadow:0 0 0 1px #0009}#dot::after{width:9px;height:9px;border:1.5px solid #efe7d2;opacity:0;transition:width .16s,height .16s,opacity .16s}#dot.on::before{opacity:1;background:#ffd98f}#dot.on::after{width:23px;height:23px;opacity:.95;border-color:#ffd98f}@media(prefers-reduced-motion:reduce){#dot::after{transition:none}}
 @keyframes pulse{50%{box-shadow:0 0 34px #a3140caa}}
 #stick{position:absolute;left:78px;top:calc(100% - 92px - var(--sb));width:96px;height:96px;margin:-48px;border:1px solid #cfc8b455;border-radius:50%;pointer-events:none;display:none}
@@ -153,21 +155,22 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 <div id="wui" hidden><div id="pad"></div><div id="stick"><div id="knob"></div></div>
 <div id="wtop"><button id="wOut">離開</button><span></span><button id="wSnd"></button><button id="wMap">選地點</button><button id="wLog" hidden>紀錄</button></div>
 <div id="guide"><svg id="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 18-7-4-7 4z"/></svg><span id="nav"></span></div>
-<div id="dot" aria-hidden="true"></div><button id="act" hidden></button><div id="kb">W A S D 走路，Shift 跑步，點一下畫面用滑鼠看四周<br>準心對準後按 E 或滑鼠左鍵，Esc 放開滑鼠</div>
+<div id="bag" hidden></div><div id="msg" hidden role="status"><b></b><span></span></div><div id="lids" aria-hidden="true"><i></i><i></i><b id="clk"></b></div><div id="dot" aria-hidden="true"></div><button id="act" hidden></button><div id="kb">W A S D 走路，Shift 跑步，點一下畫面用滑鼠看四周<br>準心對準後按 E 或滑鼠左鍵，Esc 放開滑鼠</div>
 <div id="cap" aria-live="polite"></div><button id="skip">跳過</button>
 <div id="dToast" role="status" hidden></div>
 <div id="ep" hidden role="dialog" aria-label="電梯按鈕"><div id="eDisp"><span id="eDir"></span><b id="eNum">1</b></div><div id="eBtn"></div><div id="eOC"><button id="eOpen" aria-label="開門">◀▶</button><button id="eShut" aria-label="關門">▶◀</button></div><p id="eMsg" aria-live="polite"></p><button id="eX">收起</button></div>
 <div id="dLoad" hidden><p>正在推開宿舍大門</p><div><i id="dBar"></i></div></div>
 <div id="fin" hidden><div id="fT"></div><p id="fP"></p><button id="fBack">回到校園</button><button id="fSrc">看故事與出處</button><button id="fAgain">再看一次</button></div></div>
+<section id="intro" hidden><div><h2>凌晨兩點，E 棟</h2><p>大一，學期才剛開始，很多寢室都還沒有人搬進來。朋友裡只有你有機車和駕照，所以大家半夜想吃鹹酥雞，又是你騎車去買。一人一盒，總共六盒。</p><p>送完就可以回房間睡了。</p><dl><dt>5316</dt><dd>3 樓。出電梯左轉，到走廊再左轉，走到底</dd><dt>5707</dt><dd>7 樓。出電梯右轉，到走廊再右轉</dd><dt>5715</dt><dd>7 樓，你和三個室友的房間</dd></dl><button id="iGo">提著鹹酥雞進去</button><p class="q">這個時間只有一樓大廳還亮著。劇情是遊戲設計，不是真實事件。過程中燈光會閃爍。</p></div></section>
 <section id="dLog" hidden role="dialog" aria-label="夜巡紀錄"><div><h2>夜巡紀錄</h2><p>在宿舍裡遇到的異狀會寫在這裡。上面是聽來的說法，下面是查證的結果。</p><div id="dList"></div><button id="dX">闔上</button></div></section>
-<section id="gate" hidden><div><h2>走進校園</h2><p>深夜的中正大學，你手上只有一支手電筒。跟著箭頭走，靠近紅光就能觸發怪談。也可以直接從下面選一個地點。</p><p class="where">戴上耳機效果最好。內容陰暗，有鬼影和壓迫感的聲音。劇情依傳說改編，不是真實事件。</p>
+<section id="gate" hidden><div><h2>走進校園</h2><p>深夜的中正大學，你手上只有一支手電筒。跟著箭頭走，靠近紅光就能觸發怪談。也可以直接從下面選一個地點。</p><p class="where">戴上耳機效果最好。內容陰暗，有鬼影、閃爍的燈光和壓迫感的聲音。劇情依傳說改編，不是真實事件。</p>
 <div class="gb"><button id="gWalk">從正門走進去</button><button id="gScare" aria-pressed="false">突然驚嚇：關</button><button id="gX">返回</button></div><h3 class="gh">宿舍室內</h3><div id="gDorm"></div><h3 class="gh">校園怪談</h3><div id="gN"></div><div id="gList"></div></div></section>
 <div id="boot">別回頭⋯⋯</div>
 <script src="three.min.js"></script><script src="OrbitControls.js"></script>
-<script src="campus.js?v=8"></script><script src="stories.js?v=8"></script>
-<script src="analysis.js?v=8"></script>
-<script>window.DORMV=8</script><script src="dorm.js?v=8"></script><script src="dormtex.js?v=8"></script><script src="dormrun.js?v=8"></script>
-<script src="dormext.js?v=8"></script><script src="horror.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="campus.js?v=9"></script><script src="stories.js?v=9"></script>
+<script src="analysis.js?v=9"></script>
+<script>window.DORMV=9</script><script src="dorm.js?v=9"></script><script src="dormtex.js?v=9"></script><script src="dormrun.js?v=9"></script>
+<script src="dormext.js?v=9"></script><script src="horror.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
