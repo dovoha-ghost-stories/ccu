@@ -35,7 +35,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 .pin.on i{width:34px;height:60px;font-size:27px;line-height:58px;background:linear-gradient(175deg,#8e1711,#4c0805);color:#f0ddb0}
 #veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#0000 38%,#000000a6 82%,#000000e0)}
 #veil::after{content:"";position:absolute;inset:0;background:#000;opacity:0}
-#veil.hit::after{animation:dim 1.5s ease-out}
+#veil.hit::after{animation:dim 1.5s ease-out}#veil.wake::after{animation:wake 2.6s ease-out}@keyframes wake{0%,12%{opacity:1}100%{opacity:0}}
 @keyframes dim{0%{opacity:0}18%{opacity:.82}45%{opacity:.7}100%{opacity:0}}
 header{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--st)) 16px 0 calc(16px + var(--sl));pointer-events:none}
 header>*{pointer-events:auto}
@@ -170,10 +170,10 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 <div class="gb"><button id="gWalk">從正門走進去</button><button id="gScare" aria-pressed="false">突然驚嚇：關</button><button id="gX">返回</button></div><h3 class="gh">宿舍室內</h3><div id="gDorm"></div><h3 class="gh">校園怪談</h3><div id="gN"></div><div id="gList"></div></div></section>
 <div id="boot">別回頭⋯⋯</div>
 <script src="three.min.js"></script><script src="OrbitControls.js"></script>
-<script src="campus.js?v=27"></script><script src="stories.js?v=27"></script>
-<script src="analysis.js?v=27"></script>
-<script src="sfx.js?v=27"></script><script>window.DORMV=27</script><script src="dorm.js?v=27"></script><script src="dormtex.js?v=27"></script><script src="dormrun.js?v=27"></script>
-<script src="dormext.js?v=27"></script><script src="horror.js?v=27"></script>
-<script src="bgm.js?v=27"></script><script src="app.js?v=27"></script>
+<script src="campus.js?v=28"></script><script src="stories.js?v=28"></script>
+<script src="analysis.js?v=28"></script>
+<script src="sfx.js?v=28"></script><script>window.DORMV=28</script><script src="dorm.js?v=28"></script><script src="dormtex.js?v=28"></script><script src="dormrun.js?v=28"></script>
+<script src="dormext.js?v=28"></script><script src="horror.js?v=28"></script>
+<script src="bgm.js?v=28"></script><script src="app.js?v=28"></script>
 </body>
 </html>
