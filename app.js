@@ -251,7 +251,7 @@ const bigHead=head;
 horror=HORROR({S,R,H,lam,ord,ON,D,P,inside,edge,cen,calm,esc,story,au:()=>au,toggleSound:()=>$('cSnd').onclick(),hemi,sun,wallM,lampPts:lamps[0],trees:forest,pines,
  props:()=>[lady,redL,behind,bigHead,mist,dark,red,...altG,...fogs.map(f=>f.m),...wisps.map(w=>w.m),...ON.map(s=>s.ln)],onExit:()=>{R.setRenderTarget(null);light();marks();size();home()}});
 size();light();marks();cam.position.set(-500,900,1400);O.target.set(-20,0,60);home();if(calm||location.hash)anim.d=1;
-window.BGM&&BGM(()=>au,()=>{const m=horror.on?horror.mode:'';return m=='in'?horror.dorm.music:{k:m=='walk'?'walk':m?'cut':'map'}});
+window.BGM&&BGM(()=>au,()=>{const m=horror.on?horror.mode:'';return m=='in'?horror.dorm.music:{k:m=='walk'?horror.hush?'hush':'walk':m?'cut':'map'}});
 window.__map={horror,frame,cam,O,go,flyTo,R};
 requestAnimationFrame(frame);
 }catch(e){console.error(e);$('gl').hidden=$('ctl').hidden=true;list();$('shT').textContent='這個瀏覽器無法顯示 3D，先看清單'}

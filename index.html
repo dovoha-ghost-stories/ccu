@@ -146,7 +146,7 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 #ep{position:absolute;right:max(16px,calc(50% - 460px));top:50%;transform:translateY(-50%);width:176px;padding:14px;background:linear-gradient(90deg,#4a4c4b,#7d807e 45%,#545654);border:1px solid #23211f;box-shadow:0 12px 40px #000c;z-index:4}#eDisp{background:#0b0908;color:#ff8a2c;height:58px;display:flex;align-items:center;justify-content:center;gap:12px;font:700 34px/1 ui-monospace,monospace;margin-bottom:12px}#eDir{font-size:20px;width:20px}#eBtn,#eOC{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;justify-items:center}#eOC{margin-top:12px}#ep #eBtn button,#ep #eOC button{width:50px;height:50px;border-radius:50%;padding:0;background:#d9d8d2;border:3px solid #55564f;color:#1c1b19;font:700 20px/1 system-ui,sans-serif}#ep #eOC button{font-size:12px}#ep #eBtn .lit{border-color:#ff8a2c;background:#ffd89a}#eMsg{min-height:20px;margin:9px 0 6px;font-size:14px;color:#f3e9d6;text-align:center}#eX{width:100%;background:#1b1917;color:#d9cdb0;border:1px solid #111;padding:8px;font-size:15px}
 #dToast{position:absolute;left:50%;top:calc(96px + var(--st));transform:translateX(-50%);padding:7px 16px;background:#0b0908d9;border-left:3px solid #9c2015;color:#d9cdb0;font-size:15px;white-space:nowrap;pointer-events:none}#dLoad{position:fixed;inset:0;background:#030303;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:25}#dLoad[hidden]{display:none}#dLoad p{font:700 26px/1.3 var(--kai);color:#b9a984;margin:0}#dLoad div{width:180px;height:2px;background:#2a2520}#dLoad i{display:block;height:2px;width:0;background:#9c2015;transition:width .3s}
 #dLog{position:fixed;inset:0;z-index:31;overflow-y:auto;background:#080706f5;color:var(--bone)}#dLog>div{max-width:680px;margin:auto;padding:calc(24px + var(--st)) 20px calc(40px + var(--sb))}#dLog h2{font:700 38px/1.1 var(--kai);margin:0 0 10px;color:#e2d3b0}#dLog p{margin:0 0 8px;line-height:1.75}#dList article{border-top:1px solid #3a3027;padding:14px 0}#dList h3{font:700 23px/1.3 var(--kai);margin:0 0 6px;color:#e8d9b6}#dList .q{color:#9fb39c;font-size:15px}#dList .no h3{color:#5f574b}#dX{margin-top:18px}
-.dorm #arr{display:none}.dorm #kb,.pre #kb{animation:kbout 1s 9s forwards}@keyframes kbout{to{opacity:0;visibility:hidden}}.dorm #nav{color:#b9ad95}.dorm #cap{bottom:calc(30% + var(--sb));font-size:clamp(20px,5vw,28px)}
+.dorm #arr{display:none}.walking #kb{animation:kbout 1s 9s forwards}#nav{transition:opacity 1.6s}.dorm #nav.dim{opacity:.3}.hush #wtop,.hush #nav,.hush #arr,.hush #guide,.hush #bag,.hush #dot,.hush #cap,.hush #kb,.hush #msg{opacity:0!important;transition:opacity .25s}#wLog.hit{animation:wl 2.6s ease-out}@keyframes wl{0%{background:#7c120d;color:#fff3d8}100%{}}@keyframes kbout{to{opacity:0;visibility:hidden}}.dorm #nav{color:#b9ad95}.dorm #cap{bottom:calc(30% + var(--sb));font-size:clamp(20px,5vw,28px)}
 #gate h2{font:700 42px/1.1 var(--kai);margin:0 0 10px;color:#e2d3b0;text-shadow:0 3px 22px #c01a10}#gate p{margin:0 0 14px;max-width:40em}
 .gb{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 26px}.gb button{height:50px;padding:0 20px;border:1px solid #5a4a35;font-weight:700}.gb #gWalk{background:var(--red);border-color:var(--red);color:#f3e3c4}.gb [aria-pressed=true]{border-color:var(--blood);color:var(--blood)}
 #gN{font-size:14px;color:#a3977f}#gList{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;margin-top:10px}
@@ -168,10 +168,10 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 <div class="gb"><button id="gWalk">從正門走進去</button><button id="gScare" aria-pressed="false">突然驚嚇：關</button><button id="gX">返回</button></div><h3 class="gh">宿舍室內</h3><div id="gDorm"></div><h3 class="gh">校園怪談</h3><div id="gN"></div><div id="gList"></div></div></section>
 <div id="boot">別回頭⋯⋯</div>
 <script src="three.min.js"></script><script src="OrbitControls.js"></script>
-<script src="campus.js?v=17"></script><script src="stories.js?v=17"></script>
-<script src="analysis.js?v=17"></script>
-<script>window.DORMV=17</script><script src="dorm.js?v=17"></script><script src="dormtex.js?v=17"></script><script src="dormrun.js?v=17"></script>
-<script src="dormext.js?v=17"></script><script src="horror.js?v=17"></script>
-<script src="bgm.js?v=17"></script><script src="app.js?v=17"></script>
+<script src="campus.js?v=18"></script><script src="stories.js?v=18"></script>
+<script src="analysis.js?v=18"></script>
+<script>window.DORMV=18</script><script src="dorm.js?v=18"></script><script src="dormtex.js?v=18"></script><script src="dormrun.js?v=18"></script>
+<script src="dormext.js?v=18"></script><script src="horror.js?v=18"></script>
+<script src="bgm.js?v=18"></script><script src="app.js?v=18"></script>
 </body>
 </html>
