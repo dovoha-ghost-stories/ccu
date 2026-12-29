@@ -14,6 +14,7 @@
 | `dorm.js` | 宿舍室內的 3D 幾何（尺寸依實拍照片的磁磚數推算） |
 | `dormtex.js` | 宿舍室內材質，全部用程式畫，沒有使用照片 |
 | `dormrun.js` | 室內行走、電梯、開關燈、鏡子、夜巡事件與紀錄 |
+| `sfx.js` | 真實錄音的音效：木門、呼吸（見「音效來源」） |
 | `bgm.js` | 背景音樂，全部用程式即時合成，旋律為原創 |
 | `lm-*.webp`、`lm.json` | 預先算好的室內光照 |
 | `analysis.js` | 故事解析的文字與紅線設定 |
@@ -37,3 +38,13 @@
 - 房門上的標語牌參考實際照片重畫，貼在哪一間是隨意安排的。
 - 地圖資料 © [OpenStreetMap 貢獻者](https://www.openstreetmap.org/copyright)，採 ODbL 授權。
 - 後山地形、樹木、立體角色，以及沒有樓層資料的建築高度為示意。
+
+## 音效來源
+
+木門與呼吸是真實錄音，取自 [ESC-50](https://github.com/karolpiczak/ESC-50) 資料集（K. J. Piczak，資料集採 CC BY-NC 3.0），經剪輯、調整音量。原始錄音：
+
+- 木門：[CrDr_002](https://freesound.org/people/tec%20studios/sounds/107117/)、[CrDr_005](https://freesound.org/people/tec%20studios/sounds/107120/)，tec studios，CC0
+- 木門：[Knakande dörr](https://freesound.org/people/Ryding/sounds/94355/)，Ryding，CC0
+- 呼吸：[Shaky breaths](https://freesound.org/people/AderuMoro/sounds/213293/)，AderuMoro，CC BY
+
+其他音效與背景音樂都是程式即時合成。
