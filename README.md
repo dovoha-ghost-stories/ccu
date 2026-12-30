@@ -14,7 +14,7 @@
 | `dorm.js` | 宿舍室內的 3D 幾何（尺寸依實拍照片的磁磚數推算） |
 | `dormtex.js` | 宿舍室內材質，全部用程式畫，沒有使用照片 |
 | `dormrun.js` | 室內行走、電梯、開關燈、鏡子、夜巡事件與紀錄 |
-| `sfx.js` | 真實錄音的音效：木門、哭聲（見「音效來源」） |
+| `sfx.js` | 預先存好的音效：木門、哭聲、電梯馬達（見「音效來源」） |
 | `bgm.js` | 背景音樂，全部用程式即時合成，旋律為原創 |
 | `lm-*.webp`、`lm.json` | 預先算好的室內光照 |
 | `analysis.js` | 故事解析的文字與紅線設定 |
@@ -46,5 +46,7 @@
 
 - 哭聲：[Woman's harmonics - Crying](https://freesound.org/people/CUeckermann/sounds/444829/)，CUeckermann，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - 木門：[CrDr_007](https://freesound.org/people/tec%20studios/sounds/107122/)，tec studios，CC0。取自 [ESC-50](https://github.com/karolpiczak/ESC-50) 資料集（K. J. Piczak，資料集採 CC BY-NC 3.0）
+
+電梯門卡住的馬達聲是小組用程式模擬馬達轉速與扭力後預先算好的，不是錄音。
 
 其他音效與背景音樂都是程式即時合成。
