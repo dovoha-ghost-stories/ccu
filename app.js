@@ -92,7 +92,7 @@ flat(ribbons(ln('t'),3),0x8a7a55);flat(ribbons(ln('f'),2.6),0xa99c7c);flat(ribbo
 flat(ribbons(ln('R'),13.5),0xb9b39c);flat(ribbons(ln('r'),10),0xa8a48f);flat(ribbons(ln('R'),12),0x5d6160);flat(ribbons(ln('sr'),8.4),0x6b6f6b);flat(ribbons(ln('p'),9),0xb3a582);
 // 跑道線與球場線
 {const pos=[];const seg=(a,b)=>pos.push(a[0],0,a[1],b[0],0,b[1]);for(const a of D.A)if(['pitch','track','infield'].includes(a[0])){const q=P(a[2]);q.forEach((p,i)=>seg(q[(i||q.length)-1],p))}
- const l=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pos,3)),new THREE.LineBasicMaterial({color:0xd9dcc4,transparent:true,opacity:.5,depthTest:false}));l.renderOrder=ord++;S.add(l)}
+ const l=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pos,3)),new THREE.LineBasicMaterial({color:0x9da08c,depthTest:false}));l.renderOrder=ord++;S.add(l)}
 ord=60;
 // 後山
 {const g=9,pos=[],ix=[],id={},vx=(i,j)=>{const k=i+','+j;if(!(k in id)){id[k]=pos.length/3;pos.push(i*g,H(i*g,j*g),j*g)}return id[k]};
