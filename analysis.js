@@ -35,11 +35,30 @@ ${b('湖與宿舍',11,11)}${b('教學行政區',5,11)}${b('後山',4,11)}${b('�
 <h3 class="ch">查證：E 棟到底發生過什麼</h3>
 <p>E 棟是故事最密集的地方，我們另外做了一次匿名訪談來核對。</p>
 <dl class="fact">
-<dt>男女宿對調</dt><dd>有這件事，但和風水無關。多年前校方高層決議輪調，兩邊宿舍才對調，原因和範圍都不清楚。</dd>
+<dt>男女宿對調</dt><dd>受訪者說有這件事，但和風水無關，是多年前校方高層決議輪調，原因和範圍都不清楚。其他線索見下一段。</dd>
 <dt>水泥房</dt><dd>六樓和七樓的說法都有。受訪者表示房間和事件都是虛構的。</dd>
 <dt>衣櫃隔板</dt><dd>傳說中的事件是虛構的。隔板確實存在，真正的原因沒有查到。</dd>
 <dt>另一個版本</dt><dd>與一件真實事件有關，但結局被傳錯了，當事人並沒有過世。基於保護當事人，細節不公開。</dd></dl>
 <p class="note">推論：輪調沒有人解釋，隔板也沒有人解釋，於是學生替它們補上原因。補的時候，又常常補上最嚴重的那一種。這只是一次訪談的說法，還需要校方資料佐證。</p>
+
+<h3 class="ch">查證：男宿和女宿對調過嗎</h3>
+<p>八組訪談有五組講到「女宿換男宿」。我們再去找學校公告、校史和舊文章，結論是：<b>有可能，但還沒有文件能證實。</b></p>
+<dl class="fact">
+<dt>早就在傳</dt><dd>2015 年，PTT 上一位住 E 棟的學生寫到，宿營時學長說 E 棟以前是女宿，他還特別註明「真的」<sup>[17]</sup>。這個說法至少傳了十年，但一樣是聽來的。</dd>
+<dt>有過調整</dt><dd>一則公民新聞的摘要提到，B 棟的女宿在 100 學年度從兩層增加到四層<sup>[18]</sup>，和現在 1 到 4 樓是女宿的配置相符<sup>[19]</sup>。可見男女樓層會變動，不過這是 B 棟，不是 E 棟。</dd>
+<dt>匿名訪談</dt><dd>受訪者說是校方高層決議輪調。目前只有這一份口述直接說明原因。</dd>
+<dt>沒有找到</dt><dd>在我們查得到的學校公告和網頁裡，沒有看到 E 棟換過性別的紀錄。</dd>
+<dt>時間</dt><dd>2012 年的網友文章寫 A、E 棟是男宿，C、D 棟是女宿<sup>[20]</sup>，和現在一樣。推論：如果真的對調過，應該在 2012 年以前。</dd>
+<dt>創校初期</dt><dd>學校 1989 年成立時，先借用嘉義師院民雄校區<sup>[21]</sup>。小組整理的校史資料提到，當時研究生男女同住一棟、分住不同樓層<sup>[22]</sup>。這件事和 E 棟無關，不能當成對調的證據。</dd></dl>
+
+<h3 class="ch">查證：男宿門上為什麼有「男賓止步」</h3>
+<p>E 棟是男宿，有些房門上卻留著「男賓止步」和「女生宿舍」的小牌子。小組推測，可能是學校把男宿借給外面的隊伍，女生住進來時貼的。查證後，<b>這個推測有一半說得通。</b></p>
+<dl class="fact">
+<dt>說得通</dt><dd>學校規定，校內外的社團和學術團體可以在寒暑假借住學生宿舍，外校人士也有收費標準<sup>[23]</sup>。2018 年就有開放營隊住宿的公告<sup>[24]</sup>。宿舍確實會開放給外面的人。</dd>
+<dt>說不通</dt><dd>我們找到的公告，每次主要開放的都是一棟男宿加一棟女宿：2018 年營隊是 A、D 棟<sup>[24]</sup>，2013 和 2020 年的暑假住宿是 C、E 棟<sup>[25]</sup>。推論：女生會安排在女宿，不太需要住進男宿。</dd>
+<dt>沒有找到</dt><dd>沒有查到女生住進 E 棟的紀錄，也沒有人說明過這些牌子的來歷。</dd>
+<dt>其他可能</dt><dd>也可能是 E 棟還是女宿時留下的，或只是有人貼好玩。這些牌子和對調的說法都還沒有證實，不能拿來互相證明。</dd></dl>
+<p class="note">如果你住過 E 棟、知道這些牌子是誰貼的，或記得哪一年換過宿舍，那會是目前最缺的線索。</p>
 
 <h3 class="ch">心理與校園文化：在怕什麼</h3>
 <dl class="fact">
@@ -83,4 +102,13 @@ ${b('湖與宿舍',11,11)}${b('教學行政區',5,11)}${b('後山',4,11)}${b('�
 <li>Bill Ellis，Legend-Tripping in Ohio，見 ${a('https://www.jstor.org/stable/j.ctv1vbd1wh','Legend Tripping: A Contemporary Legend Casebook')}</li>
 <li>Heath、Bell、Sternberg，${a('https://bec.ucla.edu/wp-content/uploads/sites/108/archive/papers/Heath_Emotional_Selection.pdf','Emotional Selection in Memes: The Case of Urban Legends')}，2001</li>
 <li>Stubbersfield、Tehrani、Flynn，${a('https://pure.qub.ac.uk/en/publications/chicken-tumours-and-a-fishy-revenge-evidence-for-emotional-conten/','Chicken Tumours and a Fishy Revenge')}，2017</li>
+<li>PTT 飄版，${a('https://www.ptt.cc/bbs/marvel/M.1443014709.A.B9A.html','鳳梨大學宿舍驚魂（一）')}，2015（網友經驗文）</li>
+<li>PeoPo 公民新聞〈國立中正大學大學部B棟男生宿舍電梯事件〉，${a('https://university.reviewiki.com/keywords/%E4%B8%AD%E6%AD%A3%E5%A4%A7%E5%AD%B8%E5%AE%BF%E8%88%8Db%E6%A3%9F','彙整網站轉載的摘要')}（原文未能開啟）</li>
+<li>${a('https://tun.1111.com.tw/qa/263120/','TUN 大學網：中正大學新生攻略宿舍篇')}</li>
+<li>${a('http://b.bbi.com.tw/Gossiping/1GFF7sQR.html','PTT 八卦板：有哪間大學宿舍最優的八卦嗎')}，2012（轉載，網友文章）</li>
+<li>${a('https://secretar.ccu.edu.tw/p/426-1003-23.php?Lang=zh-tw','中正大學秘書室：校務資訊公開專區')}，學校沿革</li>
+<li>${a('https://history.ccu.edu.tw/var/file/47/1047/img/1050/history_CCU.pdf','中正大學校史館：校史專書')}（樓層配置依小組整理的資料，原檔這次未能開啟核對）</li>
+<li>${a('https://studentlife.ccu.edu.tw/var/file/34/1034/img/1121/303818696.pdf','中正大學：寒暑假學生宿舍管理要點')}，第四、五點</li>
+<li>${a('https://studaffbh.ccu.edu.tw/files/15-1002-11101,c187-1.php?Lang=zh-tw','中正大學：107 年學士班宿舍暑假營隊申請住宿公告')}</li>
+<li>中正大學暑假住宿公告：${a('https://www.ccu.edu.tw/new_content_demo.php?type=bulletin&id=19987','2013 年')}、${a('https://studaffbh.ccu.edu.tw/files/15-1002-14815,c188-1.php?Lang=zh-tw','2020 年')}</li>
 </ol>`};
