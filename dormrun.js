@@ -277,7 +277,9 @@ function lie(){const r=curR.o;if(B=='E'&&!home()){say('這不是我的床。');r
  const b=bed={t:T,n:1,shut:0,st:0,...bedPos()};b.y0=-b.s*Math.PI/2;b.fx=me.x;b.fz=me.z;me.yaw=b.y0;me.pit=.95;document.body.classList.add('abed');if(sess.nt.fail)say('這次，不要睜開眼睛。',3600)}
 // 夜晚：時鐘只在閉眼時前進。門不會開、燈不會亮，只有聲音：門外走廊的皮鞋聲，或若有似無的女生哭聲
 const NIGHT={a:150,b:360,d:54},foot=(n,v0,v1,g=1.18)=>{for(let i=0;i<n;i++)after(i*g+rn(-.035,.035),()=>{const u=n<2?0:i/(n-1),v=mx(v0,v1,u);if(on())PB(YN.heel(au().c.sampleRate),.46*v,{hall:.8,lp:mx(3200,6500,v),pan:mx(-.45,.35,u)})})},
- weep=(k,v,p)=>REC1(k,v,{pan:p*.85,wet:.3,lp:4200});
+ weep=(k,v,p)=>REC1(k,v,{pan:p*.85,wet:.3,lp:4200}),
+ // 她開口的時候：就在耳邊的大聲哭聲，不用語音
+ wail=v=>{REC1('c2',v,{wet:.25});REC1('c5',v*.5,{wet:.5,pan:.35})};
 const NS=[[2.5,()=>foot(7,.3,1)],[12.2,p=>weep('c1',.055,p)],[17,p=>weep('c3',.068,p)],[22,p=>weep('c2',.062,p)],[27.4,()=>foot(6,.95,.25)],[35.4,p=>weep('c4',.07,-p)],[41.8,p=>weep('c5',.085,-p)],[48.6,()=>foot(3,.6,.9,1.35)]];
 const clk=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`,lids=v=>{$('lids').classList.toggle('shut',!!v)},dTest=v=>{for(const k of['crouch','face','bow','rush'])S.mom.userData[k].depthTest=v};
 // 不管往哪裡看，她都在眼前
@@ -285,7 +287,7 @@ function facing(kind,D,sc,eye,lit,dx=0){const m=S.mom,e=wc.matrixWorld.elements;
 function nightF(dt){const b=bed,n=sess.nt,N=NIGHT,t=T-b.t,m=S.mom,L=sg(t,0,1.1);me.yaw=cl(me.yaw,b.y0-1.5,b.y0+1.5);me.pit=cl(me.pit,-.25,1.2);wc.position.set(mx(b.fx,b.x,L),mx(1.6,.8,L),mx(b.fz,b.z,L));wc.rotation.set(me.pit,me.yaw,(calm?0:.07)*b.sz,'YXZ');U.fa.value=0;m.visible=false;
  if(b.dawn){const q=T-b.dawn,k=sg(q,.2,3.6);CU.amb.value.setRGB(.012+.3*k,.012+.262*k,.013+.215*k);if(q>7)U.fa.value=sg(q,7,8.6);if(q>8.8&&!b.over){b.over=1;note('dawn',1);say(`撐過了這一晚。紀錄 ${got.size} / ${REC.length}`,0,'')}if(q>12.4)E.end();return}
  if(b.hit){const q=T-b.hit,sc=E.scare();lids(0);if(!b.h0){b.h0=[me.yaw,me.pit];const dx=b.ax-b.x,dz=b.az-b.z;let y=Math.atan2(-dx,-dz)-me.yaw;y=Math.atan2(Math.sin(y),Math.cos(y));b.h1=[me.yaw+y,-.02]}{const k=sg(q,0,.42);me.yaw=mx(b.h0[0],b.h1[0],k);me.pit=mx(b.h0[1],b.h1[1],k);wc.rotation.set(me.pit,me.yaw,(calm?0:.07)*b.sz,'YXZ')}if(b.st<1){b.st=1;note('mom',1);SN(.5,140,1,.2,{to:70});if(sc)X.hit()}
-  if(b.st<2&&q>.55){b.st=2;X.say('把我的孩子還來',sc?.95:1.05,.75,sc?.8:.5);say('「把我的孩子……還來。」',1900,'？？？')}
+  if(b.st<2&&q>.55){b.st=2;wail(sc?.95:.5);say('「把我的孩子……還來。」',1900,'？？？')}
   const tp=2.15,k=cl((q-tp)/.27);m.visible=q<tp+.28;m.renderOrder=60;
   if(q<tp||calm){m.material=m.userData.bow;m.material.depthTest=true;m.material.opacity=1;const u=calm?0:sg(q,.5,tp),tw=q>tp-.35&&!calm?rn(-.012,.012):0;m.position.set(b.ax+tw,.02,b.az);m.scale.set(.9,1.12+.05*u,1);m.material.color.setScalar(.56*sg(q,0,.3))}
   else{if(b.st<3){b.st=3;E.cap('');if(sc)X.hit();SN(.34,520,.7,sc?.7:.34,{a:.2,to:1500});SN(.3,110,1,sc?1:.5,{at:.26,to:55})}
@@ -299,7 +301,7 @@ function nightF(dt){const b=bed,n=sess.nt,N=NIGHT,t=T-b.t,m=S.mom,L=sg(t,0,1.1);
 function bedF(dt){if(bed.n)return nightF(dt);const b=bed,t=T-b.t,has=B=='E';const turn=b.turn?sg(T-b.turn,0,1.5):0,L=t<2?sg(t,0,2):1;wc.position.set(mx(me.x,b.x,L),mx(1.6,.72,L),mx(me.z,b.z,L));const ty=mx(2.6,.86,turn),tx=mx(b.x+b.s*.7,b.ax,turn),tz=mx(b.z+b.sz*.05,b.az,turn);wc.up.set(0,1,0);wc.lookAt(tx,ty,tz);wc.rotateZ((calm?0:.16)*b.sz*(1-turn*.4));U.fa.value=Math.max(0,t<4?sg(t,1.6,3.2)*.75:.75-sg(t,4,6)*.72);
  const m=S.mom;m.visible=false;if(has&&t>4){m.visible=true;m.position.set(b.ax,.02,b.az);m.scale.set(.9,1.12,1);m.material=m.userData.crouch;m.material.opacity=sg(t,4,8);m.material.color.setScalar(.12+.42*turn)}
  if(t>5&&b.st<1){b.st=1;SN(2.2,620,1.2,.16,{a:.9,to:380,dry:1});}if(t>7.2&&b.st<2){b.st=2;b.ask=1;E.show(has?'床邊有呼吸聲':'睡不著',has?'轉頭看':'起來')}
- if(b.turn){const q=T-b.turn;E.show();if(!has){if(q>.8)wake('');return}if(q>2&&b.st<3){b.st=3;note('mom',1);if(E.scare()){X.hit();SN(1.5,900,.8,.6,{to:500});X.say('把我的孩子還來！',1.25,1.15,1);say('「把我的孩子還來！」',2600,'？？？')}else{X.say('把我的孩子還來',1.1,.6,.4);say('「把我的孩子……還來。」',2800,'？？？')}}if(q>2&&E.scare()){m.material=m.userData.face;m.material.opacity=1;m.material.color.setScalar(.55);const k=sg(q,2,2.35),d=new V();wc.updateMatrixWorld();wc.getWorldDirection(d);m.position.copy(wc.position).addScaledVector(d,mx(1.1,.52,k));m.position.y-=.42;m.scale.set(.9,.9,1);if(!calm){wc.position.x+=rn(-.012,.012);wc.position.y+=rn(-.012,.012)}}if(q>3.1)U.fa.value=sg(q,3.1,3.8);if(q>5)wake('……我怎麼在走廊上？')}}
+ if(b.turn){const q=T-b.turn;E.show();if(!has){if(q>.8)wake('');return}if(q>2&&b.st<3){b.st=3;note('mom',1);if(E.scare()){X.hit();SN(1.5,900,.8,.6,{to:500});wail(.95);say('「把我的孩子還來！」',2600,'？？？')}else{wail(.45);say('「把我的孩子……還來。」',2800,'？？？')}}if(q>2&&E.scare()){m.material=m.userData.face;m.material.opacity=1;m.material.color.setScalar(.55);const k=sg(q,2,2.35),d=new V();wc.updateMatrixWorld();wc.getWorldDirection(d);m.position.copy(wc.position).addScaledVector(d,mx(1.1,.52,k));m.position.y-=.42;m.scale.set(.9,.9,1);if(!calm){wc.position.x+=rn(-.012,.012);wc.position.y+=rn(-.012,.012)}}if(q>3.1)U.fa.value=sg(q,3.1,3.8);if(q>5)wake('……我怎麼在走廊上？')}}
 function wake(s){const b=bed;bed=null;dTest(true);lids(0);document.body.classList.remove('abed');$('clk').textContent='';S.mom.visible=false;me.x=b.wake[0];me.z=b.wake[1];me.y=0;me.yaw=b.s>0?-1.57:1.57;me.pit=0;closeR(true);mom.on=false;mom.t=-40;mom.inR=false;nearL='';U.fa.value=1;if(s)say(s,5200)}
 // ---------- 移動與碰撞 ----------
 // 會動的門扇目前在哪裡（線段）：寢室門、樓梯間逃生門、走廊兩端玻璃門、衣櫃門
