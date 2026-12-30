@@ -362,8 +362,8 @@ function frame(dt,t){if(!ready)return;if(!$('intro').hidden){U.fa.value=1;setVis
   // 進出電梯
   if(mode=='walk'){for(const e of EL)if(Math.round(e.p)==f&&e.d>.9&&Math.abs(me.x-e.x)<.6&&me.z>4.78){mode='car';EV.car=e;lit.clear();redraw()}}else if(me.z<4.6&&EV.car.d>.9){mode='walk';EV.car=null;panel(0)}
   const g=ground();me.y+=(g-me.y)*Math.min(1,dt*(Math.abs(g-me.y)>.5?30:14));{const b=f==1?ST.e:0;if(me.y-b>FH/2+.03){me.y-=FH+b;setF(f+1);armUp('stair')}else if(f>1&&me.y<-FH/2-.03){me.y+=FH+(f==2?ST.e:0);setF(f-1);armUp('stair')}}
-  const mv=Math.min(1,l);me.bob+=dt*mv*sp0*2.1;if(mv>.2&&me.bob-stepAt>3.1){stepAt=me.bob;Y.step();if(mom.on&&!inR())setTimeout(()=>Y.step(.34),330)}if(wasMv>.3&&mv<.1&&mom.on&&!inR()&&rn(0,1)<.75){setTimeout(()=>Y.step(.4),300);setTimeout(()=>Y.step(.25),760)}wasMv=mv;stalk(dt,mv);
-  wc.up.set(0,1,0);wc.position.set(me.x,me.y+1.6+(calm?0:Math.sin(me.bob*2)*.022*mv),me.z);{const k=calm||!hb.jolt?0:Math.max(0,1-(T-hb.jolt)/.45);wc.rotation.set(me.pit+k*.03*Math.sin(T*62),me.yaw+k*.02*Math.sin(T*47),calm?0:Math.sin(me.bob)*.004,'YXZ')}}
+  const mv=Math.min(1,l);me.bob+=dt*mv*sp0*1.68;me.sw=(me.sw||0)+(mv-(me.sw||0))*Math.min(1,dt*4);if(mv>.2&&me.bob-stepAt>3.1){stepAt=me.bob;Y.step();if(mom.on&&!inR())setTimeout(()=>Y.step(.34),330)}if(wasMv>.3&&mv<.1&&mom.on&&!inR()&&rn(0,1)<.75){setTimeout(()=>Y.step(.4),300);setTimeout(()=>Y.step(.25),760)}wasMv=mv;stalk(dt,mv);
+  wc.up.set(0,1,0);{const w=calm?0:me.sw||0,l=Math.sin(me.bob)*.042*w;wc.position.set(me.x+Math.cos(me.yaw)*l,me.y+1.6+Math.sin(me.bob*2)*.04*w,me.z-Math.sin(me.yaw)*l)}{const k=calm||!hb.jolt?0:Math.max(0,1-(T-hb.jolt)/.45);wc.rotation.set(me.pit+k*.03*Math.sin(T*62)+(calm?0:Math.sin(me.bob*2+.9)*.007*(me.sw||0)),me.yaw+k*.02*Math.sin(T*47),calm?0:Math.sin(me.bob)*(.003+.011*(me.sw||0)),'YXZ')}}
  // 十樓往上：梯口拉著鏈條，走近就停；十一樓是最頂，上面沒有樓梯
  if(f==10&&mode=='walk'&&me.z>ST.zp&&me.z<ST.za&&Math.abs(me.x)<ST.xc+.85&&Math.abs(me.x)>ST.xc){if(!upT){upT=1;say('上面沒有開放。',2600)}}else if(f!=10||me.z<ST.z0+.3)upT=0;
  for(let i=0;i<4;i++)tag(64+i,0,0,0,(i<2)==(f!=10)?1:0);
