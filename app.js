@@ -232,7 +232,7 @@ let dn=null;$('gl').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,p
 $('gl').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6||performance.now()-dn[2]>500)return;const rc=new THREE.Raycaster();cam.updateMatrixWorld();rc.setFromCamera(new THREE.Vector2(e.clientX/W*2-1,1-e.clientY/HH*2),cam);const h=rc.intersectObjects([walls,roofs])[0];if(h)building((h.object==walls?own:rown)[h.faceIndex]);else if(view&&innerWidth<820)close()});
 function size(){W=innerWidth;HH=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,HH,false);cam.aspect=W/HH;cam.updateProjectionMatrix();if(horror)horror.size(W,HH);pad()}
 addEventListener('resize',size);new MutationObserver(pad).observe(document.body,{attributes:true,attributeFilter:['class']});
-function frame(t,once){if(!once)requestAnimationFrame(frame);if(document.hidden)return;if(horror&&horror.on){horror.frame(t);return}
+function frame(t,once){if(!once)requestAnimationFrame(frame);if(document.hidden||window.PVON&&!once&&t>9e3)return;if(horror&&horror.on){horror.frame(t);return}
  if(anim){const k=Math.min(1,(performance.now()-anim.t0)/anim.d),e=k*k*(3-2*k);
   if(anim.arc){const o=anim.p.clone().sub(anim.f),s=new THREE.Spherical().setFromVector3(o);s.theta+=anim.arc[0]*e;s.radius+=(anim.arc[1]-s.radius)*e;s.phi+=(anim.arc[2]-s.phi)*e;cam.position.setFromSpherical(s).add(anim.f)}
   else{O.target.lerpVectors(anim.f,anim.g,e);cam.position.lerpVectors(anim.p,anim.q,e)}

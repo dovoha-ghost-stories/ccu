@@ -50,6 +50,28 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 #ctl button{width:44px;height:44px;border-radius:2px;background:#0c0a09e0;color:#b8ad97;display:grid;place-items:center;font-size:13px;font-weight:700}
 #ctl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<!-- 進站先播宣傳片：右上角可跳過；帶著網址錨點（直接看某一則故事）進來的不播 -->
+<style>
+#pv{position:fixed;inset:0;z-index:60;background:#000;transition:opacity .7s}#pv.bye{opacity:0;pointer-events:none}
+#pv video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+#pv button{position:absolute;min-width:44px;height:44px;border-radius:2px;font-weight:700;white-space:nowrap}
+#pvS{right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + var(--st));padding:0 14px;background:#0009;color:#cfc4aa;font-size:14px;letter-spacing:.04em}#pvS:hover{background:#7c120d;color:#fff}
+#pvA{left:50%;bottom:calc(28px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:0 20px;background:#7c120de6;color:#f6e8cf;font-size:16px}#pvA svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<div id="pv" hidden role="dialog" aria-label="宣傳片"><video id="pvV" playsinline preload="auto"></video><button id="pvA" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg><span>開啟聲音</span></button><button id="pvS">跳過 SKIP</button></div>
+<script>
+(()=>{const $=i=>document.getElementById(i),box=$('pv'),v=$('pvV'),D='pv/';if(window.NOPV||location.hash)return box.remove();box.hidden=false;window.PVON=true;let h=null,end=0,t=0;
+const bye=()=>{if(end)return;end=1;clearTimeout(t);removeEventListener('keydown',key,true);window.PVON=false;const a=v.volume,s=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-s)/600);try{v.volume=a*(1-k)}catch(e){}if(k<1)return setTimeout(f,40);v.pause();h&&h.destroy();v.removeAttribute('src');box.remove()};box.classList.add('bye');f()},
+ key=e=>{if(e.key=='Escape')bye();else if(e.key!='Tab'&&e.key!='Enter'&&e.key!=' ')e.stopPropagation()},ask=x=>{$('pvA').lastChild.textContent=x;$('pvA').hidden=false},
+ // 瀏覽器不准一進站就出聲時，先靜音播，點一下畫面就有聲音
+ run=()=>{h&&h.startLoad(-1);return v.play().catch(e=>{if(end||e.name=='AbortError')return;v.muted=true;ask('開啟聲音');return v.play().catch(()=>ask('播放'))})},
+ snd=()=>{if($('pvA').hidden)return;$('pvA').hidden=true;v.muted=false;if(v.currentTime<8)v.currentTime=0;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})},
+ nat=()=>{if(!v.canPlayType('application/vnd.apple.mpegurl'))return bye();v.src=D+'pv.m3u8';run()};
+$('pvS').onclick=e=>{e.stopPropagation();bye()};box.onclick=snd;addEventListener('keydown',key,true);v.onended=bye;v.onerror=()=>{if(!h)bye()};v.addEventListener('timeupdate',()=>{if(v.currentTime>.1)clearTimeout(t)});
+// 十五秒都播不出來（網路太慢或檔案讀不到）就直接進地圖
+const wd=()=>{t=setTimeout(()=>{if(v.currentTime<.1&&!(v.paused&&!$('pvA').hidden))bye()},15000)};wd();
+if(!window.MediaSource&&!window.ManagedMediaSource)return nat();const s=document.createElement('script');s.src=D+'hls.light.min.js';s.onerror=nat;s.onload=()=>{if(end)return;if(!Hls.isSupported())return nat();h=new Hls({maxBufferLength:30,autoStartLoad:false});let n=0;h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){if(n++<3)d.type==Hls.ErrorTypes.MEDIA_ERROR?h.recoverMediaError():h.startLoad();else bye()}});h.loadSource(D+'pv.m3u8');h.attachMedia(v);run()};document.head.append(s)})();
+</script>
 <canvas id="gl" aria-label="中正大學 3D 校園地圖"></canvas>
 <div id="veil"></div>
 <div id="tags"></div>
@@ -171,10 +193,10 @@ h1{font:700 32px/1.1 var(--kai);margin:0;width:max-content;color:#cfc2a3;letter-
 <div class="gb"><button id="gWalk">從正門走進去</button><button id="gScare" aria-pressed="false">突然驚嚇：關</button><button id="gX">返回</button></div><h3 class="gh">宿舍室內</h3><div id="gDorm"></div><h3 class="gh">校園怪談</h3><div id="gN"></div><div id="gList"></div></div></section>
 <div id="boot">別回頭⋯⋯</div>
 <script src="three.min.js"></script><script src="OrbitControls.js"></script>
-<script src="campus.js?v=31"></script><script src="stories.js?v=31"></script>
-<script src="analysis.js?v=31"></script>
-<script src="sfx.js?v=31"></script><script>window.DORMV=31</script><script src="dorm.js?v=31"></script><script src="dormtex.js?v=31"></script><script src="dormrun.js?v=31"></script>
-<script src="dormext.js?v=31"></script><script src="horror.js?v=31"></script>
-<script src="bgm.js?v=31"></script><script src="app.js?v=31"></script>
+<script src="campus.js?v=32"></script><script src="stories.js?v=32"></script>
+<script src="analysis.js?v=32"></script>
+<script src="sfx.js?v=32"></script><script>window.DORMV=32</script><script src="dorm.js?v=32"></script><script src="dormtex.js?v=32"></script><script src="dormrun.js?v=32"></script>
+<script src="dormext.js?v=32"></script><script src="horror.js?v=32"></script>
+<script src="bgm.js?v=32"></script><script src="app.js?v=32"></script>
 </body>
 </html>
