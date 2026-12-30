@@ -157,7 +157,7 @@ const gv=new V();
 function atReader(){if(!EG||swp||dorm&&(dorm.gate.on||dorm.gate.o>.02)||arch.t>=0)return false;gv.copy(EG.rd).sub(wc.position);const d=gv.length();if(d>1.4)return false;wc.updateMatrixWorld();wc.getWorldDirection(fwd);return fwd.dot(gv)/d>(touch?.8:.88)}
 // 把大廳畫進門口，再畫整個戶外；越靠近門，畫面的感覺越接近室內
 function shoot(dt){let k=0,h=Math.min(430,Math.round(HH*.55));if(EG){const[a,b]=EXT.side.loc(me.x,me.z),d=Math.hypot(a,b),q=inPorch(me.x,me.z);if(q){k=cl((2.7-b)/2.1,0,1);if(b<1.7)h=Math.min(600,Math.round(HH*.74*(dorm&&dorm.dbg.q||1)))}
-  if(d<70&&!dorm)getDorm().warm();const rdy=!!(dorm&&dorm.ready);EG.q.visible=rdy&&d<52;EXT.eDoor.visible=!EG.q.visible;
+  if(d<70&&!dorm)getDorm().warm();const rdy=!!(dorm&&dorm.ready)&&(EG.hot||(EG.hot=dorm.heat($('intro').hidden?7:22))||d<12);if(rdy&&EG.hot===true&&!EG.one){EG.one=1;EG.rt.setSize(64,36);dorm.portal('E',EG.rt,{x:-17,y:1.6,z:26,yaw:0,pit:0},0)}EG.q.visible=rdy&&d<52;EXT.eDoor.visible=!EG.q.visible;
   if(rdy){wc.updateMatrixWorld();wc.getWorldDirection(fwd);gv.copy(EG.q.position).sub(wc.position);const l=gv.length(),P=egPose();if(EG.q.visible&&b>.05&&(l<4||fwd.dot(gv)/l>.45)){const s=d<3.4?1:d<12?.75:.45,H1=Math.round(h*s),W1=Math.round(Math.round(h*W/HH)*s);if(EG.rt.height!=H1||EG.rt.width!=W1)EG.rt.setSize(W1,H1);dorm.portal('E',EG.rt,P,dt);const u=EG.m.uniforms;u.rs.value.set(Math.round(h*W/HH),h);u.fc.value.copy(S.fog.color);u.fd.value=S.fog.density;u.gn.value=1+1.5*(1-k)}else dorm.gateTick(dt,P)}}
  const mx1=(p,q)=>p+(q-p)*k;U.bl.value=mx1(1,.62);U.ab.value=mx1(.8,.55);U.gr.value=mx1(.13,.075);U.wo.value=calm?0:mx1(.25,0);U.rd.value=0;U.ex.value=mx1(1.25,1.12)*exk;draw(S,wc,h,mx1(.38,.16))}
 // 刷卡：左手拿出學生證貼上感應機，嗶一聲、燈亮、門鎖彈開
